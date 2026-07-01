@@ -7,7 +7,9 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
+use App\Models\UserWallet;
+use App\Models\WalletTransaction;
+use App\Models\AdsPost;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -19,11 +21,33 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+          'name',
+            'email',
+            'phone',
+            'password',
+            'otp',
 
+            'profile_photo',
+            'bio',
+            'locations',
+            'address',
+            'whatsapp_number',
+            'instagram',
+            'telegram',
+            'facebook',
+            'website',
+            'social_links',
+            'slug',
+            'pck',
+            'is_verified',
+            'is_blocked',
+            ];
+
+            protected $casts = [
+
+    'locations' => 'array',
+
+];
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -32,6 +56,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'otp'
     ];
 
     /**
@@ -44,6 +69,26 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_verified' => 'boolean',
         ];
     }
+    public function wallet()
+        {
+            return $this->hasOne(UserWallet::class, 'user_id');
+        }
+
+    public function transactions()
+        {
+            return $this->hasMany(
+                WalletTransaction::class,
+                'user_id'
+            )->latest();
+        }
+        public function ads()
+{
+    return $this->hasMany(
+        AdsPost::class,
+        'user_id'
+    );
+}
 }

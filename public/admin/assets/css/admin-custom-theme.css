@@ -1,0 +1,483 @@
+/* =============================================================================
+   ADMIN PANEL — CUSTOM THEME OVERRIDE
+   Drop-in stylesheet for the Berry (CodedThemes) admin template.
+   Load this file LAST in <head> — after style.css, style-preset.css,
+   dataTables css, AND after the inline <style> block already present in
+   app.blade.php — so it wins the cascade without touching the vendor files.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. FONT
+   ----------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body,
+.pc-sidebar,
+.pc-header,
+.btn,
+.form-control,
+.form-select,
+.table {
+  font-family: 'Inter', 'Roboto', ui-sans-serif, system-ui, sans-serif !important;
+}
+
+/* -----------------------------------------------------------------------------
+   2. DESIGN TOKENS
+   ----------------------------------------------------------------------------- */
+:root {
+  --c-primary: #4f46e5;
+  --c-primary-600: #4338ca;
+  --c-primary-50: #eef2ff;
+  --c-accent: #06b6d4;
+  --c-success: #10b981;
+  --c-warning: #f59e0b;
+  --c-danger: #ef4444;
+  --c-info: #0ea5e9;
+
+  --c-bg: #f4f5fb;
+  --c-surface: #ffffff;
+  --c-border: #e7e9f3;
+  --c-text: #1e2533;
+  --c-text-muted: #6b7385;
+
+  --c-sidebar-bg: #0f1424;
+  --c-sidebar-bg-2: #161c34;
+  --c-sidebar-text: #9aa3bd;
+  --c-sidebar-active: #818cf8;
+  --c-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* re-point the template's own variables to our palette */
+  --bs-body-bg: var(--c-bg);
+  --pc-heading-color: var(--c-text);
+  --pc-active-background: var(--c-primary-50);
+  --pc-sidebar-background: var(--c-sidebar-bg);
+  --pc-sidebar-color: var(--c-sidebar-text);
+  --pc-sidebar-active-color: var(--c-sidebar-active);
+  --pc-sidebar-caption-color: #5b6480;
+  --pc-sidebar-border: none;
+  --pc-sidebar-shadow: none;
+  --pc-header-background: var(--c-surface);
+  --pc-header-color: var(--c-text-muted);
+  --pc-header-shadow: none;
+  --pc-card-box-shadow: var(--shadow-sm);
+}
+
+/* re-colour the active "preset-1" palette the template already loads via JS */
+[data-pc-preset="preset-1"] {
+  --bs-primary: var(--c-primary);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-primary-light: var(--c-primary-50);
+  --bs-secondary: var(--c-accent);
+  --bs-secondary-rgb: 6, 182, 212;
+  --bs-secondary-light: #e3fafd;
+  --bs-link-color: var(--c-primary);
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: var(--c-primary-600);
+  --bs-body-bg: var(--c-bg);
+  --pc-sidebar-active-color: var(--c-sidebar-active);
+}
+
+body {
+  color: var(--c-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* custom scrollbar, everywhere */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c7cbdb transparent;
+}
+*::-webkit-scrollbar { width: 7px; height: 7px; }
+*::-webkit-scrollbar-thumb { background: #c7cbdb; border-radius: 10px; }
+*::-webkit-scrollbar-thumb:hover { background: #aab0c9; }
+
+::selection { background: var(--c-primary); color: #fff; }
+
+/* -----------------------------------------------------------------------------
+   3. PRELOADER
+   ----------------------------------------------------------------------------- */
+.loader-bg { background: var(--c-surface); }
+.loader-bg .loader-track .loader-fill {
+  background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
+}
+
+.upload-loader { backdrop-filter: blur(3px); background: rgba(15, 20, 36, 0.6) !important; }
+.upload-loader .spinner-border { border-color: var(--c-primary); border-right-color: transparent; }
+
+/* -----------------------------------------------------------------------------
+   4. SIDEBAR
+   ----------------------------------------------------------------------------- */
+.pc-sidebar {
+  background: linear-gradient(180deg, var(--c-sidebar-bg) 0%, var(--c-sidebar-bg-2) 100%) !important;
+  border-right: 1px solid var(--c-sidebar-border);
+}
+
+.pc-sidebar .m-header {
+  height: 76px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--c-sidebar-border);
+}
+
+.pc-sidebar .navbar-content { height: calc(100vh - 76px); padding: 18px 0 24px; }
+
+.pc-sidebar .pc-caption {
+  padding: 22px 22px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pc-sidebar .pc-caption span:not(.badge) {
+  color: #5b6480 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+}
+
+.pc-sidebar .pc-navbar > .pc-item { margin: 2px 14px; }
+
+.pc-sidebar .pc-link {
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+  color: var(--c-sidebar-text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s var(--ease), background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.pc-sidebar .pc-micon {
+  width: 22px;
+  height: 22px;
+  margin-right: 12px;
+  color: #707aa0;
+  transition: color 0.15s var(--ease);
+}
+
+/* remove the template's default ::after tint block, replace with a clean fill */
+.pc-sidebar .pc-navbar > .pc-item > .pc-link::after { display: none; }
+
+.pc-sidebar .pc-navbar > .pc-item:hover:not(.active) > .pc-link {
+  background: rgba(255, 255, 255, 0.045);
+  color: #e2e5f1;
+  transform: translateX(2px);
+}
+.pc-sidebar .pc-navbar > .pc-item:hover:not(.active) > .pc-link .pc-micon { color: #c2c7e0; }
+
+.pc-sidebar .pc-navbar > .pc-item.active > .pc-link,
+.pc-sidebar .pc-navbar > .pc-item.pc-trigger > .pc-link {
+  background: linear-gradient(90deg, rgba(129, 140, 248, 0.16), rgba(129, 140, 248, 0.02));
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--c-sidebar-active);
+}
+.pc-sidebar .pc-navbar > .pc-item.active > .pc-link .pc-micon,
+.pc-sidebar .pc-navbar > .pc-item.pc-trigger > .pc-link .pc-micon {
+  color: var(--c-sidebar-active);
+}
+
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu:after { display: none; }
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-link {
+  padding: 9px 20px 9px 54px;
+  font-size: 13.5px;
+}
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-item > .pc-link:after {
+  width: 4px;
+  height: 4px;
+  left: 38px;
+  background: #4a5176;
+}
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-item.active > .pc-link,
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-item:hover > .pc-link {
+  color: #fff;
+}
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-item.active > .pc-link:after,
+.pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-item:hover > .pc-link:after {
+  background: var(--c-sidebar-active);
+}
+
+.pc-sidebar .pc-arrow i { width: 14px; height: 14px; opacity: 0.7; }
+
+/* -----------------------------------------------------------------------------
+   5. HEADER
+   ----------------------------------------------------------------------------- */
+.pc-header {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid var(--c-border)!important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03) !important;
+}
+
+.pc-header .pc-head-link {
+  border-radius: var(--radius-md);
+  transition: background 0.15s var(--ease);
+}
+.pc-header .pc-head-link:hover { background: var(--c-primary-50); }
+
+.pc-header .header-user-profile .pc-head-link .user-avtar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--c-primary-50);
+}
+
+.pc-header .dropdown-menu,
+.dropdown-menu {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid var(--c-border) !important;
+  padding: 10px !important;
+}
+.dropdown-menu .dropdown-item {
+  border-radius: var(--radius-sm) !important;
+  font-size: 13.5px;
+  padding: 9px 12px !important;
+  transition: background 0.15s var(--ease);
+}
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+  background: var(--c-primary-50) !important;
+  color: var(--c-primary-600) !important;
+}
+.dropdown-header h4 { font-weight: 700; font-size: 15px; }
+
+/* -----------------------------------------------------------------------------
+   6. CONTAINER / LAYOUT
+   ----------------------------------------------------------------------------- */
+.pc-container {
+  background: var(--c-bg);
+}
+.pc-footer {
+  color: var(--c-text-muted);
+  font-size: 13px;
+}
+
+/* -----------------------------------------------------------------------------
+   7. CARDS
+   ----------------------------------------------------------------------------- */
+.card {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.card:hover { box-shadow: var(--shadow-md) !important; }
+
+.card .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--c-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+  padding: 18px 22px;
+}
+.card .card-header h5,
+.card .card-header .h5 {
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+.card .card-body { padding: 22px; }
+
+/* -----------------------------------------------------------------------------
+   8. TABLES — overrides the harsh black thead from app.blade.php
+   ----------------------------------------------------------------------------- */
+.table thead th {
+  background: var(--c-sidebar-bg) !important;
+  background-image: linear-gradient(90deg, var(--c-sidebar-bg), var(--c-sidebar-bg-2)) !important;
+  color: #e7e9f7 !important;
+  border: none !important;
+  padding: 14px 16px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.table thead tr:first-child th:first-child { border-top-left-radius: var(--radius-md); }
+.table thead tr:first-child th:last-child { border-top-right-radius: var(--radius-md); }
+
+.table tbody td {
+  padding: 13px 16px;
+  font-size: 13.5px;
+  color: var(--c-text);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--c-border);
+}
+.table-hover > tbody > tr:hover > * {
+  background: var(--c-primary-50);
+}
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background: rgba(244, 245, 251, 0.6);
+}
+.table-responsive {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+/* -----------------------------------------------------------------------------
+   9. BUTTONS
+   ----------------------------------------------------------------------------- */
+.btn {
+  border-radius: var(--radius-sm) !important;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 8px 18px;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease), filter 0.15s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--c-primary), #6d28d9) !important;
+  border: none !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+}
+.btn-primary:hover { filter: brightness(1.08); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.38); }
+
+.btn-light { background: #fff; border: 1px solid var(--c-border); color: var(--c-text); }
+.btn-light:hover { background: var(--c-bg); }
+
+.btn-outline-primary { border-width: 1.5px; }
+
+.btn-sm, .btn-group-sm > .btn { border-radius: var(--radius-sm) !important; padding: 5px 12px; font-size: 12.5px; }
+
+/* floating circular action buttons used in many admin tables (edit/delete icons) */
+.btn.btn-icon,
+.avtar.avtar-xs {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* -----------------------------------------------------------------------------
+   10. FORMS
+   ----------------------------------------------------------------------------- */
+.form-control,
+.form-select {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--c-border);
+  padding: 9px 14px;
+  font-size: 13.5px;
+  background: #fbfbfe;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.15s var(--ease);
+}
+.form-control:focus,
+.form-select:focus {
+  background: #fff;
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 4px var(--c-primary-50) !important;
+}
+.form-label { font-weight: 600; font-size: 13px; color: var(--c-text); margin-bottom: 6px; }
+
+.form-check-input:checked {
+  background-color: var(--c-primary);
+  border-color: var(--c-primary);
+}
+.form-check-input:focus { box-shadow: 0 0 0 3px var(--c-primary-50); }
+
+.input-group-text {
+  background: #f0f1f8;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  color: var(--c-text-muted);
+}
+
+/* -----------------------------------------------------------------------------
+   11. BADGES & ALERTS
+   ----------------------------------------------------------------------------- */
+.badge {
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  padding: 5px 11px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.alert {
+  border: none;
+  border-radius: var(--radius-md);
+  border-left: 4px solid currentColor;
+  font-size: 13.5px;
+}
+
+/* -----------------------------------------------------------------------------
+   12. PAGINATION / DATATABLES
+   ----------------------------------------------------------------------------- */
+.pagination .page-link {
+  border-radius: var(--radius-sm) !important;
+  margin: 0 2px;
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  font-size: 13px;
+}
+.pagination .page-item.active .page-link {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+}
+
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border);
+  padding: 6px 12px;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  border-radius: var(--radius-sm) !important;
+  margin: 0 2px;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: var(--c-primary) !important;
+  border-color: var(--c-primary) !important;
+  color: #fff !important;
+}
+
+/* -----------------------------------------------------------------------------
+   13. MODALS
+   ----------------------------------------------------------------------------- */
+.modal-content {
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  border-bottom: 1px solid var(--c-border);
+  padding: 18px 22px;
+}
+.modal-header .modal-title { font-weight: 700; }
+.modal-footer { border-top: 1px solid var(--c-border); padding: 16px 22px; }
+
+/* -----------------------------------------------------------------------------
+   14. SWEETALERT2 (used across the panel for confirms / toasts)
+   ----------------------------------------------------------------------------- */
+.swal2-popup { border-radius: var(--radius-lg) !important; }
+.swal2-confirm { border-radius: var(--radius-sm) !important; background: var(--c-primary) !important; }
+.swal2-cancel { border-radius: var(--radius-sm) !important; }
+
+/* -----------------------------------------------------------------------------
+   15. CKEDITOR (CMS pages)
+   ----------------------------------------------------------------------------- */
+.ck-editor__editable_inline {
+  border-radius: 0 0 var(--radius-md) var(--radius-md) !important;
+}
+.ck.ck-toolbar {
+  border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
+  background: #fafaff !important;
+}
+
+/* -----------------------------------------------------------------------------
+   16. RESPONSIVE TWEAKS
+   ----------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .card .card-body { padding: 16px; }
+  .table tbody td, .table thead th { padding: 10px 12px !important; }
+}

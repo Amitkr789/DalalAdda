@@ -18,6 +18,21 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'twilio' => [
+    'sid' => env('TWILIO_SID'),
+    'token' => env('TWILIO_TOKEN'),
+    'verify_sid' => env('TWILIO_VERIFY_SID'),
+],
+'gemini' => [
+    'key' => env('GEMINI_API_KEY'),
+],
+'sightengine' => [
+    'user'   => env('SIGHTENGINE_API_USER'),
+    'secret' => env('SIGHTENGINE_API_SECRET'),
+],'cache_clear_secret' => env('CACHE_CLEAR_SECRET'),
+
+
+    
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
