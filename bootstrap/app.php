@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
 
-        'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin'            => \App\Http\Middleware\AdminMiddleware::class,
+            'admin.permission' => \App\Http\Middleware\CheckAdminPermission::class,
 
         ]);
     })

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html ⚡ lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+  <meta name="description" content="Explore premium services in Pune with ShivaniXP. Connect with trusted professionals via WhatsApp or call.">
+  <meta name="keywords" content="ShivaniXP, Pune services, premium companionship, WhatsApp booking, trusted professionals">
+  <meta name="author" content="ShivaniXP">
+  <meta name="robots" content="index,follow">
+  <title>ShivaniXP - Premium Services in Pune</title>
+  <link rel="canonical" href="https://shivanixp.com/city/{city_slug}/">
+  <link rel="icon" href="/assets/favicon.ico">
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="ShivaniXP - Premium Services in Pune">
+  <meta property="og:description" content="Discover trusted professionals in Pune with ShivaniXP. Book via WhatsApp or call today!">
+  <meta property="og:image" content="https://shivanixp.com/assets/{city_slug}.jpg">
+  <meta property="og:url" content="https://shivanixp.com/city/{city_slug}/">
+  <meta property="og:type" content="website">
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ShivaniXP - Premium Services in Pune">
+  <meta name="twitter:description" content="Connect with professionals in Pune. Book now!">
+  <meta name="twitter:image" content="https://shivanixp.com/assets/{city_slug}.jpg">
+  <!-- AMP Scripts -->
+  <script async src="https://cdn.ampproject.org/v0.js"></script>
+  <script async custom-element="amp-sidebar" src="https://cdn.ampproject.org/v0/amp-sidebar-0.1.js"></script>
+  <script async custom-element="amp-position-observer" src="https://cdn.ampproject.org/v0/amp-position-observer-0.1.js"></script>
+  <!-- Schema Markup -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    "name": "Pune",
+    "url": "https://shivanixp.com/city/{city_slug}/",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Pune",
+      "addressCountry": "IN"
+    },
+    "description": "{short_description}"
+  }
+  </script>
+  <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+  <style amp-custom>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+    header { background: #808080; color: #fff; padding: 10px; text-align: center; }
+    .logo { max-width: 100px; }
+    .menu-btn { position: absolute; top: 20px; left: 20px; font-size: 24px; cursor: pointer; }
+    amp-sidebar { background: #333; color: #fff; width: 250px; }
+    amp-sidebar a { color: #fff; display: block; padding: 10px; text-decoration: none; }
+    .city-image { width: 100%; height: 200px; object-fit: cover; }
+    .container { padding: 15px; max-width: 1000px; margin: auto; }
+    h1, h2 { text-align: center; }
+    .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    .profile { text-align: center; padding: 10px; }
+    .profile img { width: 100%; max-width: 200px; height: 120px; object-fit: cover; }
+    .btn { display: inline-block; padding: 8px 16px; margin: 5px; text-decoration: none; color: #fff; border-radius: 5px; font-size: 14px; }
+    .whatsapp-btn { background: #25D366; }
+    .call-btn { background: #007BFF; }
+    .floating-btns { position: fixed; bottom: 20px; right: 20px; z-index: 100; }
+    .floating-btns a { display: block; margin-bottom: 10px; }
+    footer { background: #333; color: #fff; text-align: center; padding: 20px; }
+    @media (max-width: 600px) {
+      .profiles { grid-template-columns: 1fr; }
+      .city-image { height: 150px; }
+      .container { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <amp-img class="logo" src="/assets/logo.png" alt="ShivaniXP Logo" width="100" height="50"></amp-img>
+    <div class="menu-btn" on="tap:sidebar">☰</div>
+  </header>
+  <!-- Sidebar Menu -->
+  <amp-sidebar id="sidebar" layout="nodisplay" side="left">
+    <a href="/">Home</a>
+    <a href="/cities">Cities</a>
+    <a href="/about">About Us</a>
+    <a href="/testimonials">Testimonials</a>
+    <a href="/contact">Contact</a>
+  </amp-sidebar>
+  <!-- City Image -->
+  <amp-img class="city-image" src="{image_path}" alt="Pune" width="1200" height="200" layout="responsive"></amp-img>
+  <!-- Main Content -->
+  <div class="container">
+    <h1>Premium Services in Pune</h1>
+    <p>Pune, a youthful hub, balances education, IT, and history with places like Shaniwar Wada. Its vibrant nightlife and serene hills captivate visitors. ShivaniXP introduces Kavya, a lively professional who embodies Pune’s energy. From a night out in Koregaon Park to a quiet retreat, Kavya ensures a seamless experience. Book her via WhatsApp for a dynamic outing.</p>
+    <h2>Our Professionals in Pune</h2>
+    <div class="profiles">
+      {profiles_content}
+    </div>
+  </div>
+  <!-- Floating Buttons -->
+  <div class="floating-btns">
+    <a href="https://wa.me/1234567890" class="btn whatsapp-btn">WhatsApp</a>
+    <a href="tel:+1234567890" class="btn call-btn">Call Now</a>
+  </div>
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 ShivaniXP. All rights reserved.</p>
+    <p><a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a></p>
+  </footer>
+</body>
+</html>

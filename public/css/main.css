@@ -1110,6 +1110,7 @@ a:hover{
 
 
 .product-card{
+    position: relative;
     background:white;
     border-radius:20px;
     overflow:hidden;

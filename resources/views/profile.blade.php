@@ -2,8 +2,8 @@
 
 @section('title', $ad->title)
 @section('meta_description', Str::limit(strip_tags($ad->description), 160))
-@section('meta_keywords', is_array($ad->meta_keywords) 
-    ? implode(',', $ad->meta_keywords) 
+@section('meta_keywords', is_array($ad->meta_keywords)
+    ? implode(',', $ad->meta_keywords)
     : $ad->meta_keywords)
 @section('content')
 
@@ -248,7 +248,7 @@ display:none;
 @media screen and (max-width:776px){
 
 .cover{
-    
+
     background-size:cover;
 }
 ..profile-img{
@@ -271,7 +271,7 @@ display:none;
         <div class="position-relative d-inline-block">
 
             <img src="{{ $ad->user->profile_photo
-        ? asset('uploads/profile/' . $ad->user->profile_photo) 
+        ? asset('uploads/profile/' . $ad->user->profile_photo)
         : 'https://placehold.co/300x300' }}"
                  class="rounded-circle profile-img shadow">
 
@@ -347,7 +347,7 @@ display:none;
             </div>
 
             <!-- SHARE -->
-        
+
 
         </div>
 
@@ -577,7 +577,7 @@ function shareProfile(){
 }
 
 </script>
-      
+
       <!-- GALLERY -->
         <div class="mt-5">
 
@@ -613,9 +613,9 @@ function shareProfile(){
 @else
 <p class="text-muted">No locations added</p>
 @endif
-        
 
-        
+
+
          <!-- ABOUT -->
         <div class="mt-5">
             <h3 class="section-title">About</h3>
@@ -638,9 +638,9 @@ function shareProfile(){
         </h2>
         <a href="{{ url('category/'.$ad->category->slug) }}">
         <span class="badge-chip">
-            
+
             {{ $ad->category->name ?? '' }}
-     
+
         </span>
            </a>
     </div>
@@ -662,17 +662,24 @@ function shareProfile(){
 @endphp
         <div class="col-md-12 col-12 mb-4">
 
-             <div class="product-card trackClick 
-        {{ strtolower($ad->keyword) == 'vvip' 
-        ? 'vvip-border' 
-        : (strtolower($ad->keyword) == 'premium' 
-            ? 'premium-border' 
+             <div class="product-card trackClick
+        {{ strtolower($ad->keyword) == 'vvip'
+        ? 'vvip-border'
+        : (strtolower($ad->keyword) == 'premium'
+            ? 'premium-border'
             : '') }}"
         data-id="{{ $ad->id }}"
         data-type="connect"
          onclick="window.location.href='{{ url('ad/'.$item->slug) }}'">
 
-        <!-- PREMIUM ICON -->
+
+        <div class="row g-0 h-100">
+                    @if(in_array(strtolower($item->keyword), ['vvip','premium','top']))
+
+
+<div class="col-4 col-md-3 d-flex p-0">
+    <div class="product-img w-100">
+         <!-- PREMIUM ICON -->
         @if(in_array(strtolower($item->keyword), ['vvip','premium']))
 
         <div class="premium-badge">
@@ -684,12 +691,6 @@ function shareProfile(){
         </div>
 
         @endif
-        <div class="row g-0 h-100">
-                    @if(in_array(strtolower($item->keyword), ['vvip','premium','top']))
-
-            
-<div class="col-4 col-md-3 d-flex p-0">
-    <div class="product-img w-100">
     @if($isPremiumSlider && count($images) > 1)
 
         <div id="adSlider{{ $ad->id }}"
@@ -750,7 +751,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
 
 <div class="{{ $isPremium ? 'col-8 col-md-9' : 'col-12' }} p-0"><div class="product-body">
 
-    
+
                 <div class="badge-premium">
 
                     {{ $item->keyword ?? 'Free' }}
@@ -836,8 +837,8 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
 
     </div>
         </div>
-       
-     
+
+
 
     </div>
 

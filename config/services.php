@@ -31,8 +31,11 @@ return [
     'secret' => env('SIGHTENGINE_API_SECRET'),
 ],'cache_clear_secret' => env('CACHE_CLEAR_SECRET'),
 
+'recaptcha' => [
+    'site_key' => env('RECAPTCHA_SITE_KEY'),
+    'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+],
 
-    
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

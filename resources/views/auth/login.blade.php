@@ -1,157 +1,400 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Login</title>
+<title>DalalAdda | Login</title>
 
 <!-- Bootstrap -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- jQuery -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- SweetAlert -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-.form-control{
+:root{
+    --primary:#ff2e88;
+    --primary-soft:#ff66b2;
+    --primary-tint:rgba(255,46,136,.08);
+    --ink:#2b2b2b;
+    --muted:#8d8d95;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+    font-family:'Montserrat', sans-serif;
+    min-height:100vh;
+    margin:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 20px;
+    background:radial-gradient(circle at 15% 10%, #fff2f8 0%, #f7f6fb 45%, #f4f4f8 100%);
+}
+
+/* ===== CARD SHELL ===== */
+
+.login-card-shell{
+    width:100%;
+    max-width:1080px;
+    background:#fff;
+    border-radius:28px;
+    overflow:hidden;
+    display:flex;
+    box-shadow:0 30px 70px rgba(255,46,136,.14), 0 4px 16px rgba(0,0,0,.04);
+}
+
+/* ===== LEFT PANEL ===== */
+
+.left-panel{
+    flex:1.05;
+    position:relative;
+    padding:46px 42px;
+    background:linear-gradient(155deg,var(--primary) 0%, var(--primary-soft) 100%);
+    color:#fff;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+}
+
+.left-panel::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.16) 1.5px, transparent 1.5px);
+    background-size:22px 22px;
+    opacity:.5;
+    pointer-events:none;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    z-index:2;
+}
+
+.brand .logo{
+    width:42px;
+    height:42px;
+    background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+}
+
+.brand-name{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:.2px;
+}
+
+.badge-pill{
+    position:relative;
+    z-index:2;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    width:fit-content;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.3);
+    padding:7px 14px;
+    border-radius:30px;
+    font-size:12.5px;
+    font-weight:600;
+    margin-top:26px;
+}
+
+.hero-heading{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:35px;
+    line-height:1.22;
+    margin-top:18px;
+    position:relative;
+    z-index:2;
+}
+
+.hero-heading span{
+    display:block;
+    color:#fff;
+    text-decoration:underline;
+    text-decoration-color:rgba(255,255,255,.55);
+    text-underline-offset:6px;
+}
+
+.hero-sub{
+    font-size:14.5px;
+    line-height:1.6;
+    color:rgba(255,255,255,.92);
+    max-width:380px;
+    margin-top:14px;
+    position:relative;
+    z-index:2;
+}
+
+.feature-list{
+    list-style:none;
+    padding:0;
+    margin:26px 0 0;
+    position:relative;
+    z-index:2;
+}
+
+.feature-list li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+    font-weight:500;
+    margin-bottom:12px;
+}
+
+.feature-list i{
+    font-size:15px;
+    color:#fff;
+    background:rgba(255,255,255,.2);
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+}
+
+/* floating enquiry-preview cards */
+
+.float-wrap{
+    position:relative;
+    z-index:2;
+    height:96px;
+    margin-top:22px;
+}
+
+.ad-card{
+    position:absolute;
+    background:#fff;
+    color:var(--ink);
     border-radius:14px;
-    border:1px solid #ddd;
-    min-height:48px;
-    padding-left:16px;
+    padding:10px 14px;
+    box-shadow:0 14px 30px rgba(0,0,0,.18);
+    width:210px;
+    font-size:12px;
+}
+
+.ad-card .ad-title{
+    font-weight:700;
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.ad-card .ad-price{
+    color:var(--primary);
+    font-weight:700;
+    margin-top:2px;
+}
+
+.ad-card .ad-meta{
+    color:var(--muted);
+    font-size:10.5px;
+    margin-top:3px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+.ad-meta .dot{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--primary);
+    display:inline-block;
+}
+
+.ad-card.one{ left:0; top:6px; transform:rotate(-5deg); }
+.ad-card.two{ left:150px; top:44px; transform:rotate(4deg); }
+
+/* categories */
+
+.cat-block{
+    position:relative;
+    z-index:2;
+    margin-top:auto;
+    padding-top:26px;
+}
+
+.cat-label{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    color:rgba(255,255,255,.8);
+    margin-bottom:10px;
+    font-weight:600;
+}
+
+.cat-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.cat-chip{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:11.5px;
+    font-weight:500;
+}
+
+/* ===== RIGHT PANEL ===== */
+
+.right-panel{
+    flex:1;
+    padding:46px 44px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.main-title{
+    font-family:'Playfair Display', serif;
+    color:var(--ink);
+    font-weight:700;
+    font-size:26px;
+    margin-top:0;
+    margin-bottom:6px;
+}
+
+.login-subtitle{
+    color:var(--muted);
+    font-size:13.5px;
+    margin-bottom:24px;
+}
+
+.input-box{
+    position:relative;
+    margin-bottom:16px;
+}
+
+.input-box i{
+    position:absolute;
+    top:0;
+    left:18px;
+    height:100%;
+    display:flex;
+    align-items:center;
+    color:var(--primary);
+    font-size:14px;
+}
+
+.form-control{
+    height:52px;
+    border-radius:14px;
+    border:1px solid #ececec;
+    padding-left:46px;
+    background:#fbfbfc;
     font-size:14px;
     box-shadow:none !important;
 }
 
 .form-control:focus{
-    border: none !important;
-    box-shadow:0 0 0 4px rgba(255,77,141,.12) !important;
+    border:1.5px solid var(--primary);
+    background:#fff;
+    box-shadow:0 0 0 4px var(--primary-tint) !important;
 }
 
-body{
-    margin:0;
-    font-family: 'Montserrat', sans-serif;
-   background: white;
-   color: black !important;
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
+.form-check-input{
+    border:1.5px solid #ddd;
 }
 
-/* LOGIN CARD */
-.login-card{
-    width:100%;
-    max-width:430px;
-    background:white;
-    backdrop-filter:blur(20px);
-    border-radius:30px;
-    padding:40px 30px;
-    /*box-shadow:0 20px 50px rgba(0,0,0,0.25);*/
-    border:1px solid rgba(255,255,255,0.2);
+.form-check-input:checked{
+    background-color:var(--primary);
+    border-color:var(--primary);
 }
 
-/* LOGO */
-.logo{
-    width:75px;
-    height:75px;
-    background:white;
-    color:#ff2e88;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:30px;
-    margin:auto;
-    box-shadow:0 10px 30px rgba(255,255,255,0.3);
+.form-check-input:focus{
+    box-shadow:0 0 0 3px var(--primary-tint);
 }
 
-/* TITLE */
-.login-title{
-    font-family:'Playfair Display', serif;
-    font-size:34px;
-    color:black;
-    text-align:center;
-    margin-top:20px;
-}
-
-.login-subtitle{
-    text-align:center;
-    color:gray;
-    font-size:14px;
-    margin-bottom:30px;
-}
-
-/* INPUT */
-.form-control{
-    height:55px;
-    border-radius:15px;
-    border:1px solid rgba(243, 243, 243, 1.0);
-    padding-left:50px;
-    background:rgba(255,255,255,0.95);
-}
-
-.form-control:focus{
-    box-shadow:none;
-    border:2px solid #ff2e88;
-}
-
-/* INPUT ICON */
-.input-box{
-    position:relative;
-    margin-bottom:20px;
-}
-
-.input-box i{
-    position:absolute;
-    top:18px;
-    left:18px;
-    color:#ff2e88;
-}
-
-/* BUTTON */
-.btn-login{
-    width:100%;
-    height:55px;
-    border:none;
-    border-radius:50px;
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
-    color:white;
-    font-weight:600;
-    transition:0.3s;
-}
-
-.btn-login:hover{
-    transform:translateY(-2px);
-    box-shadow:0 0 20px rgba(255,46,136,0.6);
-}
-
-/* EXTRA */
-.extra-links{
+.remember-row{
     display:flex;
     justify-content:space-between;
-    margin-top:15px;
-    font-size:14px;
+    align-items:center;
+    margin-bottom:20px;
+    font-size:13px;
 }
 
-.extra-links a{
-    color:white;
+.remember-row label{
+    color:var(--ink);
+    font-size:13px;
+}
+
+.remember-row a{
+    color:var(--primary);
+    font-weight:600;
     text-decoration:none;
 }
 
-.extra-links a:hover{
-    text-decoration:underline;
+.remember-row a:hover{ text-decoration:underline; }
+
+.btn-pink{
+    background:linear-gradient(45deg,var(--primary),var(--primary-soft));
+    color:#fff;
+    border:none;
+    height:52px;
+    border-radius:50px;
+    font-weight:600;
+    font-size:14.5px;
+    letter-spacing:.2px;
+    transition:transform .15s ease, box-shadow .15s ease;
 }
 
-/* DIVIDER */
+.btn-pink:hover{
+    color:#fff;
+    transform:translateY(-1px);
+    box-shadow:0 10px 20px rgba(255,46,136,.28);
+}
+
+.btn-pink:disabled{
+    opacity:.75;
+    transform:none;
+}
+
+.btn-pink:focus-visible, .form-control:focus-visible{
+    outline:2px solid var(--primary);
+    outline-offset:2px;
+}
+
 .divider{
     text-align:center;
-    color:white;
-    margin:25px 0;
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    margin:24px 0;
     position:relative;
 }
 
@@ -160,129 +403,247 @@ body{
     content:'';
     position:absolute;
     top:50%;
-    width:40%;
+    width:38%;
     height:1px;
-    background:rgba(255,255,255,0.4);
+    background:#ececec;
 }
 
-.divider::before{
-    left:0;
-}
+.divider::before{ left:0; }
+.divider::after{ right:0; }
 
-.divider::after{
-    right:0;
-}
-
-/* SOCIAL */
-.social-btn{
-    width:100%;
-    height:52px;
-    border:none;
-    border-radius:15px;
-    background:white;
-    font-weight:600;
-    transition:0.3s;
-}
-
-.social-btn:hover{
-    transform:translateY(-2px);
-}
-
-/* SIGNUP */
-.signup-text{
+.foot-note{
     text-align:center;
-    margin-top:25px;
-    color:white;
-    font-size:14px;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:4px;
 }
 
-.signup-text a{
-    color:white;
+.foot-note a{
+    color:var(--primary);
     font-weight:600;
+    text-decoration:none;
 }
 
-/* MOBILE */
+.foot-note a:hover{ text-decoration:underline; }
+
+/* ===== SWEETALERT BRAND THEME ===== */
+
+.swal2-popup{
+    border-radius:24px !important;
+    font-family:'Montserrat', sans-serif !important;
+    padding:30px 24px !important;
+    box-shadow:0 30px 70px rgba(255,46,136,.18), 0 4px 16px rgba(0,0,0,.06) !important;
+}
+
+.swal2-title{
+    font-family:'Playfair Display', serif !important;
+    font-weight:700 !important;
+    font-size:22px !important;
+    color:var(--ink) !important;
+    padding-top:4px !important;
+}
+
+.swal2-html-container{
+    font-size:14px !important;
+    color:var(--muted) !important;
+}
+
+.swal2-icon.swal2-success{ border-color:var(--primary) !important; }
+.swal2-icon.swal2-success .swal2-success-ring{ border-color:rgba(255,46,136,.25) !important; }
+.swal2-icon.swal2-success [class^='swal2-success-line']{ background-color:var(--primary) !important; }
+
+.swal2-icon.swal2-error{ border-color:var(--primary) !important; }
+.swal2-icon.swal2-error [class^='swal2-x-mark-line']{ background-color:var(--primary) !important; }
+
+.swal2-icon.swal2-warning{ color:var(--primary) !important; border-color:var(--primary) !important; }
+
+.swal2-timer-progress-bar{ background:var(--primary) !important; }
+
+.swal2-styled.swal2-confirm{
+    background:linear-gradient(45deg,var(--primary),var(--primary-soft)) !important;
+    border-radius:50px !important;
+    padding:11px 32px !important;
+    font-weight:600 !important;
+    font-size:13.5px !important;
+    box-shadow:0 10px 20px rgba(255,46,136,.28) !important;
+}
+
+.swal2-styled.swal2-confirm:focus{ box-shadow:0 0 0 3px rgba(255,46,136,.35) !important; }
+
+.swal2-actions{ margin-top:22px !important; }
+
+@media(max-width:940px){
+
+    .login-card-shell{
+        flex-direction:column;
+        max-width:480px;
+    }
+
+    .left-panel{
+        padding:30px 28px 24px;
+    }
+
+    .badge-pill{ margin-top:0; font-size:11.5px; padding:6px 12px; }
+
+    .hero-heading{
+        font-size:22px;
+        margin-top:14px;
+        line-height:1.28;
+    }
+
+    .hero-heading span{ font-size:16px; text-underline-offset:4px; }
+
+    .hero-sub, .feature-list, .cat-block, .float-wrap{ display:none; }
+
+    .right-panel{ padding:32px 28px; }
+}
+
 @media(max-width:576px){
 
-    .login-card{
-        padding:30px 20px;
-        border-radius:25px;
-    }
+    .login-card-shell{ border-radius:20px; }
 
-    .login-title{
-        font-size:28px;
-    }
+    .left-panel, .right-panel{ padding:24px 20px; }
 
-    .form-control{
-        height:50px;
-    }
+    .form-control{ height:50px; font-size:13.5px; }
 
+    .btn-pink{ height:50px; font-size:14px; }
 }
-
 </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="login-card">
-    <!-- TITLE -->
-    <h1 class="login-title">Welcome Back</h1>
-    <p class="login-subtitle">
-        Login and find your perfect partner
-    </p>
+<div class="login-card-shell">
 
-    <!-- FORM -->
-    <form id="loginForm">
-    	 @csrf
-        <!-- EMAIL -->
-        <div class="input-box">
-            <i class="fa-solid fa-envelope"></i>
-            <input type="email" class="form-control" name="email" placeholder="Enter Email">
+    <!-- ============ LEFT PANEL ============ -->
+    <div class="left-panel">
+
+        <div class="brand">
+            <div class="logo"><i class="fa-solid fa-bullhorn"></i></div>
+            <div class="brand-name">DalalAdda</div>
         </div>
 
-        <!-- PASSWORD -->
-        <div class="input-box">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" class="form-control"  name="password" placeholder="Enter Password">
-        </div>
+        <span class="badge-pill"><i class="fa-solid fa-bolt"></i> India's Fastest Growing Classifieds</span>
 
-        <!-- REMEMBER -->
-        <div class="d-flex justify-content-between align-items-center mb-3 text-white">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox">
-                <label class="form-check-label text-dark">
-                    Remember me
-                </label>
-                
+        <h1 class="hero-heading">
+            Welcome Back
+            <span>Let's Find Your Deal</span>
+        </h1>
+
+        <p class="hero-sub">
+            Login to manage your ads, chat with buyers, and never miss an enquiry.
+        </p>
+
+        <ul class="feature-list">
+            <li><i class="fa-solid fa-check"></i> Track All Your Live Ads</li>
+            <li><i class="fa-solid fa-check"></i> Instant Buyer Enquiry Alerts</li>
+            <li><i class="fa-solid fa-check"></i> Manage Wallet &amp; Promotions</li>
+            <li><i class="fa-solid fa-check"></i> Pan-India Reach</li>
+        </ul>
+
+        <div class="float-wrap">
+            <div class="ad-card one">
+                <div class="ad-title"><i class="fa-solid fa-mobile-screen" style="color:var(--primary)"></i> iPhone 13, 128GB</div>
+                <div class="ad-price">₹42,000</div>
+                <div class="ad-meta"><span class="dot"></span> Posted 2 min ago</div>
             </div>
-
-            <a href="/forget-password" class="text-dark text-decoration-none small">
-                Forgot Password?
-            </a>
+            <div class="ad-card two">
+                <div class="ad-title"><i class="fa-solid fa-car" style="color:var(--primary)"></i> Swift VXI 2019</div>
+                <div class="ad-price">₹4.5 Lakh</div>
+                <div class="ad-meta"><span class="dot"></span> 12 enquiries</div>
+            </div>
         </div>
 
-        <!-- BUTTON -->
-        <button type="submit" class="btn-login">
-            Login Now
-        </button>
+        <div class="cat-block">
+            <p class="cat-label">Popular Categories</p>
+            <div class="cat-grid">
+                <span class="cat-chip"><i class="fa-solid fa-mobile-screen"></i> Mobiles</span>
+                <span class="cat-chip"><i class="fa-solid fa-car"></i> Vehicles</span>
+                <span class="cat-chip"><i class="fa-solid fa-house"></i> Property</span>
+                <span class="cat-chip"><i class="fa-solid fa-couch"></i> Furniture</span>
+                <span class="cat-chip"><i class="fa-solid fa-briefcase"></i> Jobs</span>
+            </div>
+        </div>
 
-    </form>
-
-    <!-- DIVIDER -->
-    <div class="divider text-dark">
-        OR
     </div>
 
-    <!-- SIGNUP -->
-    <div class="signup-text text-dark">
-        Don't have an account?
-        <a href="/register" class="text-dark">Register Now</a>
+    <!-- ============ RIGHT PANEL ============ -->
+    <div class="right-panel">
+
+        <h1 class="main-title">Welcome Back</h1>
+        <p class="login-subtitle">Login to continue to your dashboard</p>
+
+        <form id="loginForm">
+            @csrf
+
+            <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+                <input
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    placeholder="Enter Email"
+                >
+            </div>
+
+            <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="Enter Password"
+                >
+            </div>
+
+            <div class="remember-row">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                </div>
+
+                <a href="/forget-password">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-pink w-100 login-btn">
+                Login Now
+            </button>
+
+        </form>
+
+        <div class="divider">or</div>
+
+        <p class="foot-note">Don't have an account? <a href="/register">Register Now</a></p>
+
     </div>
 
 </div>
+
 <script>
-	$("#loginForm").submit(function(e){
+
+$("#loginForm").submit(function(e){
 
     e.preventDefault();
+
+    let email = $('input[name="email"]').val();
+    let password = $('input[name="password"]').val();
+
+    if(!email || !password){
+
+        Swal.fire({
+            icon:'warning',
+            title:'Missing Details',
+            text:'Please enter your email and password'
+        });
+
+        return;
+    }
+
+    $(".login-btn").html(`
+        <span class="spinner-border spinner-border-sm"></span>
+        Logging In...
+    `);
+
+    $(".login-btn").prop('disabled', true);
 
     $.ajax({
 
@@ -296,18 +657,21 @@ body{
 
             if(response.status){
 
+                $(".login-btn").html(`
+                    <i class="fa-solid fa-check"></i> Success
+                `);
+
                 window.location = response.redirect;
 
             }else{
 
+                $(".login-btn").prop('disabled', false);
+                $(".login-btn").text('Login Now');
+
                 Swal.fire({
-
                     icon:'error',
-
                     title:'Error',
-
                     text:response.message
-
                 });
 
             }
@@ -315,6 +679,9 @@ body{
         },
 
         error:function(xhr){
+
+            $(".login-btn").prop('disabled', false);
+            $(".login-btn").text('Login Now');
 
             // RATE LIMIT / VALIDATION ERRORS
 
@@ -330,6 +697,14 @@ body{
 
                 });
 
+            }else{
+
+                Swal.fire({
+                    icon:'error',
+                    title:'Error',
+                    text:'Something went wrong'
+                });
+
             }
 
         }
@@ -337,6 +712,8 @@ body{
     });
 
 });
+
 </script>
+
 </body>
 </html>

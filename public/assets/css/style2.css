@@ -1,0 +1,20 @@
+        :root { --gold: #d4af37; --dark: #1a1a1a; --white: #ffffff; --red: #b30000; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--dark); color: var(--white); margin: 0; padding: 0; }
+        .container { max-width: 1100px; margin: auto; padding: 20px; }
+        
+        /* Profile Header */
+        .profile-header { display: flex; flex-wrap: wrap; gap: 30px; background: #222; padding: 30px; border-radius: 15px; border-left: 5px solid var(--gold); }
+        .profile-img { flex: 1; min-width: 300px; border-radius: 10px; border: 2px solid var(--gold); overflow: hidden; }
+        .profile-img img { width: 100%; display: block; filter: brightness(0.9); }
+        .profile-info { flex: 2; }
+        .status-badge { background: #28a745; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8em; text-transform: uppercase; }
+        
+        /* Table Styles */
+        .price-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #2a2a2a; border-radius: 10px; overflow: hidden; }
+        .price-table th, .price-table td { padding: 15px; text-align: left; border-bottom: 1px solid #444; }
+        .price-table th { background: var(--gold); color: black; }
+        .price-table tr:hover { background: #333; }
+
+        /* CTA Button */
+        .btn-booking { background: var(--red); color: white; padding: 15px 30px; border-radius: 5px; display: inline-block; font-weight: bold; margin-top: 20px; text-decoration: none; transition: 0.3s; }
+        .btn-booking:hover { background: white; color: var(--red); }

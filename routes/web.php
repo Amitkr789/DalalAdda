@@ -16,13 +16,18 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\PhoneVerificationController;
 use App\Http\Controllers\Admin\FooterSectionController;
- use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Mysearchlocation;
 use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\CategoryFormController;
 use Twilio\Rest\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Admin\BlogController;
+use App\Http\Controllers\Admin\BlogCategoryController;
+use App\Http\Controllers\BlogPublicController;
+use App\Http\Controllers\SitemapController;
+
 Route::get('/', [HomeController::class, 'home']);
 Route::get('/login', [AuthController::class, 'login'])
     ->name('login')
@@ -70,6 +75,7 @@ Route::get(
 )->where('filters', '.*');
 
 Route::get('/ad/{slug}', [HomeController::class,'Profile']);
+
 // Admin--------------------------------------------------------------------
 Route::get(
     '/admin/login',
@@ -81,6 +87,7 @@ Route::post(
     [AdminAuthController::class,'loginPost']
 );
 
+// Dashboard & logout — available to every logged-in admin, no module gate
 Route::middleware('admin')->group(function(){
 
     Route::get(
@@ -94,8 +101,10 @@ Route::middleware('admin')->group(function(){
     );
 
 });
+
+// ---------------------------------------------------------------- USERS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:users'])
 ->group(function () {
 
     Route::get(
@@ -123,13 +132,31 @@ Route::prefix('admin')
         [UserController::class, 'updateUser']
     );
 
+    Route::post(
+        '/user/wallet/{id}',
+        [UserController::class,'walletUpdate']
+    );
+
+    Route::post(
+        '/users/bulk-delete',
+        [UserController::class,'bulkDelete']
+    );
+
+    Route::post(
+        '/users/bulk-block',
+        [UserController::class,'bulkBlock']
+    );
+
 });
+
 Route::post(
     '/upload-editor-image',
     [App\Http\Controllers\EditorController::class,'upload']
 );
+
+// ---------------------------------------------------------------- ADS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:ads'])
 ->group(function(){
 
     Route::get(
@@ -147,17 +174,36 @@ Route::prefix('admin')
         [AdsController::class,'destroy']
     );
 
+    Route::post('/ads/update/{id}', [AdsController::class, 'update'])->name('admin.ads.update');
+    Route::post('/ads/star/{id}', [AdsController::class,'star']);
+    Route::get('/images', [AdsController::class,'imagesview']);
+
+    Route::post(
+        '/ads/bulk-delete',
+        [AdsController::class,'bulkDelete']
+    );
+
+    Route::post(
+        '/ads/bulk-status',
+        [AdsController::class,'bulkStatus']
+    );
+
+    Route::post(
+        '/ads/bulk-homepage',
+        [AdsController::class,'bulkHomepage']
+    );
+
 });
 
+// ---------------------------------------------------------------- SUBSCRIPTIONS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:subscriptions'])
 ->group(function(){
 
     Route::get(
         '/subscriptions',
         [SubscriptionController::class,'index']
     );
-       
 
     Route::post(
         '/subscriptions/store',
@@ -165,9 +211,9 @@ Route::prefix('admin')
     );
 
     Route::post(
-    '/subscriptions/update/{id}',
-    [SubscriptionController::class,'update']
-);
+        '/subscriptions/update/{id}',
+        [SubscriptionController::class,'update']
+    );
 
     Route::delete(
         '/subscriptions/delete/{id}',
@@ -175,13 +221,15 @@ Route::prefix('admin')
     );
 
 });
+
 Route::get(
     '/make-payment/{amount}',
     [PaymentController::class,'makePayment']
 )->middleware('auth');
 
+// ---------------------------------------------------------------- CMS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:cms'])
 ->group(function(){
 
     Route::get(
@@ -214,19 +262,18 @@ Route::prefix('admin')
         [CmsController::class,'destroy']
     );
 
+    Route::post(
+        '/ckeditor/upload',
+        [CmsController::class,'ckeditorUpload']
+    )->name('ckeditor.upload');
+
 });
 
 Route::get(
     'page/{slug}',
     [CmsController::class,'show']
 );
-Route::post(
 
-    '/admin/user/wallet/{id}',
-
-    [UserController::class,'walletUpdate']
-
-);
 Route::post(
     '/track-click',
     [HomeController::class,'trackClick']
@@ -238,8 +285,10 @@ Route::post(
 Route::get('/profile-data', [HomeController::class, 'profileData']);
 Route::post('/update-profile', [HomeController::class, 'updateProfile']);
 Route::delete('/delete-profile', [HomeController::class, 'deleteProfile']);
+
+// ---------------------------------------------------------------- KEYWORDS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:keywords'])
 ->group(function(){
 
     Route::get(
@@ -264,8 +313,9 @@ Route::prefix('admin')
 
 });
 
+// ---------------------------------------------------------------- MANAGE ADMINS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:admins'])
 ->group(function(){
 
     Route::get(
@@ -300,75 +350,72 @@ Route::get(
     [HomeController::class,'userProfile']
 );
 
+// ---------------------------------------------------------------- LOCATIONS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:locations'])
 ->group(function(){
 
-    // CATEGORY PAGE
+    Route::post('/locations/status/{id}', [LocationController::class, 'toggleStatus'])
+    ->name('admin.locations.status');
+
+    Route::get('/locations',          [LocationController::class, 'index']);
+    Route::post('/locations/store',   [LocationController::class, 'store']);
+    Route::post('/locations/update/{id}', [LocationController::class, 'update']);
+    Route::delete('/locations/delete/{id}', [LocationController::class, 'delete']);
+    Route::post('/locations/install', [LocationController::class, 'installCountry']);
+
+});
+
+// ---------------------------------------------------------------- CATEGORIES
+Route::prefix('admin')
+->middleware(['admin', 'admin.permission:categories'])
+->group(function(){
+
     Route::get(
         '/categories',
         [CategoryController::class,'category']
     );
 
-    // STORE
     Route::post(
         '/categories/store',
         [CategoryController::class,'store']
     );
 
-    // UPDATE
     Route::post(
         '/categories/update/{id}',
         [CategoryController::class,'update']
     );
 
-    // DELETE
     Route::delete(
         '/categories/delete/{id}',
         [CategoryController::class,'delete']
     );
 
-    // CATEGORY ADS
     Route::get(
         '/categories/{slug}/ads',
         [CategoryController::class,'ads']
     );
 
+    Route::post('/reorder', [CategoryController::class, 'reorder'])->name('admin.categories.reorder');
+    Route::post('/categories/star/{id}', [CategoryController::class,'star']);
+
 });
-// -----------------------------------------------------------------------New Updated------------------------------
+
+// ---------------------------------------------------------------- CATEGORY FORMS
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:category_forms'])
 ->group(function(){
-Route::get('/category-forms', [CategoryFormController::class, 'index']);
-Route::get('/category-forms/{id}/fields', [CategoryFormController::class, 'fields']);
-Route::post('/category-forms/save', [CategoryFormController::class, 'save']);
-Route::delete('/category-forms/{id}', [CategoryFormController::class, 'destroy']);
-// routes/admin.php (or wherever your admin routes are)
-Route::post('/ads/update/{id}', [AdsController::class, 'update'])->name('admin.ads.update');
-Route::post('/reorder', [CategoryController::class, 'reorder'])->name('admin.categories.reorder');
-Route::post('/system/clear-cache/{type}', [SystemController::class, 'clearCacheStep']);
+    Route::get('/category-forms', [CategoryFormController::class, 'index']);
+    Route::get('/category-forms/{id}/fields', [CategoryFormController::class, 'fields']);
+    Route::post('/category-forms/save', [CategoryFormController::class, 'save']);
+    Route::delete('/category-forms/{id}', [CategoryFormController::class, 'destroy']);
+});
 
-    // LOCATION PAGE
-
-    Route::get('/locations',          [LocationController::class, 'index']);
-Route::post('/locations/store',   [LocationController::class, 'store']);
-Route::post('/locations/update/{id}', [LocationController::class, 'update']);
-Route::delete('/locations/delete/{id}', [LocationController::class, 'delete']);
- 
-Route::post('/locations/install', [LocationController::class, 'installCountry']);
-
-    Route::post(
-    '/categories/star/{id}',
-    [CategoryController::class,'star']
-);
-Route::post(
-    '/ads/star/{id}',
-    [AdsController::class,'star']
-);
- Route::get(
-        '/images',
-        [AdsController::class,'imagesview']
-    );
+// ---------------------------------------------------------------- SYSTEM
+Route::prefix('admin')
+->middleware(['admin', 'admin.permission:system'])
+->group(function(){
+    Route::post('/system/clear-cache/{type}', [SystemController::class, 'clearCacheStep']);
 });
 
 // ROUTE
@@ -405,8 +452,9 @@ Route::post(
     [PhoneVerificationController::class,'verifyOtp']
 );
 
+// ---------------------------------------------------------------- FOOTER
 Route::prefix('admin')
-->middleware('admin')
+->middleware(['admin', 'admin.permission:footer'])
 ->group(function(){
 
     Route::get(
@@ -428,12 +476,6 @@ Route::prefix('admin')
         '/footer-sections/delete/{id}',
         [FooterSectionController::class,'delete']
     );
-
-    /*
-    =====================================
-    ASSIGN CMS PAGE TO FOOTER SECTION
-    =====================================
-    */
 
     Route::post(
         '/footer-sections/assign-page',
@@ -469,7 +511,11 @@ Route::get('/dashboard/edit-ad/{pck}', [HomeController::class, 'editAds'])
     [HomeController::class,'reScheduleAd']
 )->middleware('auth');
 
-Route::prefix('admin')->group(function(){
+// ---------------------------------------------------------------- PAYMENTS
+// NOTE: original group here was missing the `admin` middleware entirely — fixed.
+Route::prefix('admin')
+->middleware(['admin', 'admin.permission:payments'])
+->group(function(){
 
     Route::get(
         '/payments',
@@ -493,45 +539,6 @@ Route::prefix('admin')->group(function(){
 
 });
 
-Route::prefix('admin')
-->middleware('admin')
-->group(function () {
-
-Route::post(
-    '/users/bulk-delete',
-    [UserController::class,'bulkDelete']
-);
-
-Route::post(
-    '/users/bulk-block',
-    [UserController::class,'bulkBlock']
-);
-
-});
-
-Route::prefix('admin')
-->middleware('admin')
-->group(function () {
-
-Route::post(
-    '/ads/bulk-delete',
-    [AdsController::class,'bulkDelete']
-);
-
-Route::post(
-    '/ads/bulk-status',
-    [AdsController::class,'bulkStatus']
-);
-
-Route::post(
-    '/ads/bulk-homepage',
-    [AdsController::class,'bulkHomepage']
-);
-Route::post(
-    '/ckeditor/upload',
-    [CmsController::class,'ckeditorUpload']
-)->name('ckeditor.upload');
-});
 Route::post('/send-phone-otp-profile',
     [HomeController::class,'sendPhoneOtp']);
 Route::post('/verify-phone-otp-profile',
@@ -559,10 +566,10 @@ Route::get(
 // API endpoints — static, declare FIRST
 Route::get('/promote/plans',   [HomeController::class, 'promotePlans'])->middleware('auth');;
 Route::post('/promote/submit', [HomeController::class, 'promoteSubmit'])->middleware('auth');;
- 
+
 // Wallet balance
 Route::get('/wallet/balance', [HomeController::class, 'walletBalance']);
- 
+
 // Promote page — wildcard {pck} LAST
 // Example URL: /promote/abc123
 Route::get('/promote/{pck}', [HomeController::class, 'PromoteAds'])->name('promote')->middleware('auth');;
@@ -574,3 +581,37 @@ Route::post('/verify-whatsapp-otp', [HomeController::class, 'verifyWhatsappOtp']
 Route::get('/my-ads', [HomeController::class, 'myow'])->name('myow')->middleware('auth');;
 Route::get('/ad-details/{pck}', [HomeController::class, 'adDetail']);
 Route::post('/ad-suspen/{pck}', [HomeController::class, 'suspendAd']);
+
+// ---------------------------------------------------------------- BLOG
+Route::prefix('admin')
+    ->middleware(['admin', 'admin.permission:blog'])
+    ->group(function () {
+
+        Route::get('/blog', [BlogController::class, 'index']);
+        Route::get('/blog/create', [BlogController::class, 'create']);
+        Route::post('/blog/store', [BlogController::class, 'store']);
+        Route::get('/blog/edit/{id}', [BlogController::class, 'edit']);
+        Route::post('/blog/update/{id}', [BlogController::class, 'update']);
+        Route::delete('/blog/delete/{id}', [BlogController::class, 'destroy']);
+        Route::delete('/blog/gallery/remove/{id}', [BlogController::class, 'removeGalleryImage']);
+
+        Route::post('/blog/ckeditor/upload', [BlogController::class, 'ckeditorUpload'])
+            ->name('blog.ckeditor.upload');
+
+        Route::get('/blog-categories', [BlogCategoryController::class, 'index']);
+        Route::post('/blog-categories/store', [BlogCategoryController::class, 'store']);
+        Route::post('/blog-categories/update/{id}', [BlogCategoryController::class, 'update']);
+        Route::delete('/blog-categories/delete/{id}', [BlogCategoryController::class, 'delete']);
+    });
+
+/* -----------------------------------------------------------------
+ |  PUBLIC — reading the blog
+ |----------------------------------------------------------------- */
+Route::get('/blog', [BlogPublicController::class, 'index']);
+Route::get('/blog/category/{category:slug}', [BlogPublicController::class, 'category']);
+Route::get('/blog/{blogPost:slug}', [BlogPublicController::class, 'show']);
+
+/* -----------------------------------------------------------------
+ |  SEO — sitemap
+ |----------------------------------------------------------------- */
+Route::get('/sitemap-blog.xml', [SitemapController::class, 'blog']);

@@ -352,83 +352,98 @@ class AdminAuthController extends Controller
         return redirect('/admin/login');
     }
 
-    public function account()
-    {
-        $admins = Admin::latest()->get();
+   public function account()
+{
+    $admins  = Admin::latest()->get();
+    $modules = Admin::availableModules();
 
-        return view('admin.pages.Account', compact('admins'));
-    }
+    return view('admin.pages.Account', compact('admins', 'modules'));
+}
 
     // =========================
     // VIEW SINGLE ADMIN
     // =========================
     public function view($id)
-    {
-        $admin = Admin::find($id);
+{
+    $admin = Admin::find($id);
 
-        return response()->json([
-            'status' => true,
-            'data' => $admin
-        ]);
-    }
+    return response()->json([
+        'status'  => true,
+        'data'    => $admin,
+        'modules' => Admin::availableModules(),
+    ]);
+}
 
     // =========================
     // CREATE ADMIN
     // =========================
     public function store(Request $request)
-    {
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email|unique:admins,email',
-            'password' => 'required|min:6'
-        ]);
+{
+    $request->validate([
+        'name'            => 'required',
+        'email'           => 'required|email|unique:admins,email',
+        'password'        => 'required|min:6',
+        'is_super_admin'  => 'nullable|boolean',
+        'permissions'     => 'array',
+        'permissions.*'   => 'string|in:' . implode(',', array_keys(Admin::availableModules())),
+    ]);
 
-        Admin::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-        ]);
+    $isSuper = $request->boolean('is_super_admin');
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Admin created successfully'
-        ]);
-    }
+    Admin::create([
+        'name'           => $request->name,
+        'email'          => $request->email,
+        'password'       => Hash::make($request->password),
+        'is_super_admin' => $isSuper,
+        'permissions'    => $isSuper ? [] : ($request->permissions ?? []),
+    ]);
+
+    return response()->json([
+        'status'  => true,
+        'message' => 'Admin created successfully'
+    ]);
+}
 
     // =========================
     // UPDATE ADMIN
     // =========================
     public function update(Request $request, $id)
-    {
-        $admin = Admin::find($id);
+{
+    $admin = Admin::find($id);
 
-        if (!$admin) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Admin not found'
-            ]);
-        }
-
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email|unique:admins,email,' . $id
-        ]);
-
-        $admin->name = $request->name;
-        $admin->email = $request->email;
-
-        // PASSWORD CHANGE OPTIONAL
-        if ($request->password) {
-            $admin->password = Hash::make($request->password);
-        }
-
-        $admin->save();
-
+    if (!$admin) {
         return response()->json([
-            'status' => true,
-            'message' => 'Admin updated successfully'
+            'status'  => false,
+            'message' => 'Admin not found'
         ]);
     }
+
+    $request->validate([
+        'name'            => 'required',
+        'email'           => 'required|email|unique:admins,email,' . $id,
+        'is_super_admin'  => 'nullable|boolean',
+        'permissions'     => 'array',
+        'permissions.*'   => 'string|in:' . implode(',', array_keys(Admin::availableModules())),
+    ]);
+
+    $isSuper = $request->boolean('is_super_admin');
+
+    $admin->name           = $request->name;
+    $admin->email          = $request->email;
+    $admin->is_super_admin = $isSuper;
+    $admin->permissions    = $isSuper ? [] : ($request->permissions ?? []);
+
+    if ($request->password) {
+        $admin->password = Hash::make($request->password);
+    }
+
+    $admin->save();
+
+    return response()->json([
+        'status'  => true,
+        'message' => 'Admin updated successfully'
+    ]);
+}
 
     // =========================
     // DELETE ADMIN

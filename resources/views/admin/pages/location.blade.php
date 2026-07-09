@@ -139,6 +139,18 @@
         #locationsPage{ padding:18px; }
         .install-card{ flex-direction:column; align-items:flex-start; }
     }
+    .switch{ position:relative; display:inline-block; width:38px; height:21px; vertical-align:middle; }
+.switch input{ opacity:0; width:0; height:0; position:absolute; }
+.switch .slider{ position:absolute; inset:0; background:#DCD8CC; border-radius:999px; cursor:pointer; transition:.18s; }
+.switch .slider::before{ content:''; position:absolute; width:15px; height:15px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+.switch input:checked + .slider{ background:var(--good); }
+.switch input:checked + .slider::before{ transform:translateX(17px); }
+.switch input:focus-visible + .slider{ outline:2px solid var(--ink); outline-offset:2px; }
+.switch input:disabled + .slider{ opacity:.5; cursor:wait; }
+.status-cell{ display:flex; align-items:center; gap:9px; }
+.status-text{ font-size:.74rem; font-weight:600; }
+.status-text.active{ color:var(--good); }
+.status-text.blocked{ color:var(--critical); }
 </style>
 
 <div class="pc-container">
@@ -184,10 +196,10 @@
                 <thead>
                 <tr>
                     <th style="padding-left:20px;">ID</th>
-                    <th>Image</th>
+                
                     <th>Country</th>
-                    <th>Description</th>
                     <th>States &amp; Cities</th>
+                    <th width="110">Status</th>
                     <th width="150" style="padding-right:20px;">Action</th>
                 </tr>
                 </thead>
@@ -195,13 +207,7 @@
                 @forelse($countries as $item)
                 <tr>
                     <td class="sec-id" style="padding-left:20px;">#{{ $item->id }}</td>
-                    <td>
-                        @if($item->image)
-                            <img src="{{ asset('uploads/countries/'.$item->image) }}" class="country-image">
-                        @else
-                            <div class="country-image-fallback">🌍</div>
-                        @endif
-                    </td>
+                   
                     <td>
                         <div class="country-name">{{ $item->name }}</div>
                         <div class="country-slug">/{{ $item->slug }}</div>
@@ -210,9 +216,7 @@
                             <span class="count-chip good">{{ $item->states->sum(fn($s) => $s->cities->count()) }} Cities</span>
                         </div>
                     </td>
-                    <td>
-                        <div class="desc-cell">{{ Str::limit($item->description, 100) }}</div>
-                    </td>
+                
                     <td class="states-cell">
                         @foreach($item->states->take(3) as $state)
                         <div class="state-box">
@@ -229,18 +233,29 @@
                             <div class="more-note">+ {{ $item->states->count() - 3 }} more states&hellip;</div>
                         @endif
                     </td>
+                    <td>
+    <div class="status-cell">
+        <label class="switch">
+            <input type="checkbox" class="country-status-toggle" data-id="{{ $item->id }}" {{ $item->status !== 'inactive' ? 'checked' : '' }}>
+            <span class="slider"></span>
+        </label>
+        <span class="status-text {{ $item->status === 'inactive' ? 'blocked' : 'active' }}">
+            {{ $item->status === 'inactive' ? 'Inactive' : 'Active' }}
+        </span>
+    </div>
+</td>
                     <td style="padding-right:20px;">
                         <div class="actions-cell">
-                            <button class="icon-btn dark editBtn"
+                            <button class="icon-btn editBtn"
                                     data-id="{{ $item->id }}"
                                     data-name="{{ $item->name }}"
                                     data-description="{{ $item->description }}"
                                     data-image="{{ $item->image ? asset('uploads/countries/'.$item->image) : '' }}"
                                     data-states='@json($item->states)'>
-                                <i class="ti ti-pencil"></i> Edit
+                                <i class="ti ti-pencil"></i>
                             </button>
-                            <button class="icon-btn danger deleteBtn" data-id="{{ $item->id }}">
-                                <i class="ti ti-trash"></i> Delete
+                            <button class="icon-btn deleteBtn" data-id="{{ $item->id }}">
+                                <i class="ti ti-trash"></i>
                             </button>
                         </div>
                     </td>
@@ -590,6 +605,32 @@ $("#installBtn").click(function(){
             Swal.fire({ icon:'error', title:'Error', text: msg, confirmButtonColor:'#1B1D24' });
         }
     });
+});
+/* ---------------- COUNTRY STATUS TOGGLE ---------------- */
+$(document).on('change', '.country-status-toggle', function () {
+    let toggle = $(this);
+    let id = toggle.data('id');
+
+    toggle.prop('disabled', true);
+
+    $.post('/admin/locations/status/' + id, {
+        _token: $('meta[name="csrf-token"]').attr('content')
+    })
+        .done(function (res) {
+            let isActive = res.status === 'active';
+            toggle.prop('checked', isActive);
+            toggle.closest('.status-cell').find('.status-text')
+                .text(isActive ? 'Active' : 'Inactive')
+                .toggleClass('active', isActive)
+                .toggleClass('blocked', !isActive);
+        })
+        .fail(function () {
+            toggle.prop('checked', !toggle.prop('checked'));
+            Swal.fire('Error', 'Could not update status', 'error');
+        })
+        .always(function () {
+            toggle.prop('disabled', false);
+        });
 });
 
 </script>

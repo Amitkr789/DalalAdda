@@ -13,9 +13,34 @@ use App\Models\UserWallet;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Http;
 use Twilio\Rest\Client;
 class AuthController extends Controller
 {
+    /*
+    =====================================
+    VERIFY GOOGLE RECAPTCHA
+    =====================================
+    */
+    private function verifyRecaptcha($token)
+    {
+        if(empty($token)){
+
+            return false;
+
+        }
+
+        $response = Http::asForm()->post(
+            'https://www.google.com/recaptcha/api/siteverify',
+            [
+                'secret'   => config('services.recaptcha.secret_key'),
+                'response' => $token,
+            ]
+        );
+
+        return $response->json('success', false);
+    }
+
     public function login(){
         return view('auth/login');
     }
@@ -47,6 +72,25 @@ public function regAction(Request $request)
             'status' => false,
 
             'errors' => $validator->errors()
+
+        ]);
+    }
+
+    /*
+    =====================================
+    VERIFY RECAPTCHA
+    =====================================
+    */
+
+    if(!$this->verifyRecaptcha($request->input('g-recaptcha-response'))){
+
+        return response()->json([
+
+            'status' => false,
+
+            'errors' => [
+                'captcha' => ['Please verify that you are not a robot.']
+            ]
 
         ]);
     }
@@ -173,7 +217,7 @@ if($data['otp'] != $request->otp){
 
 }
 
-    
+
 
     if(!$data){
 
@@ -314,6 +358,30 @@ public function resendOtp(Request $request)
         ]);
 
     }
+
+    /*
+    =====================================
+    RATE LIMIT RESEND (MAX 3 PER 10 MIN)
+    =====================================
+    */
+
+    $key = 'resend-otp|'.$data['email'].'|'.$request->ip();
+
+    if(RateLimiter::tooManyAttempts($key,3)){
+
+        $seconds = RateLimiter::availableIn($key);
+
+        return response()->json([
+
+            'status' => false,
+
+            'message' => 'Too many resend attempts. Try again in '.$seconds.' seconds.'
+
+        ]);
+
+    }
+
+    RateLimiter::hit($key,600);
 
     /*
     =====================================
@@ -487,6 +555,50 @@ public function loginAct(Request $request)
                 ]);
 
             }
+
+            /*
+            =====================================
+            RATE LIMIT (MAX 3 PER 10 MIN)
+            COVERS BOTH THE INITIAL SEND AND RESENDS
+            =====================================
+            */
+
+            $key = 'forgot-otp|'.Str::lower($request->email).'|'.$request->ip();
+
+            if(RateLimiter::tooManyAttempts($key,3)){
+
+                $seconds = RateLimiter::availableIn($key);
+
+                return response()->json([
+
+                    'status' => false,
+                    'message' => 'Too many OTP requests. Try again in '.$seconds.' seconds.'
+
+                ]);
+
+            }
+
+            /*
+            =====================================
+            VERIFY RECAPTCHA
+            (only sent by the UI on the very first
+            request of the flow; resends rely on the
+            rate limiter above instead)
+            =====================================
+            */
+
+            if($request->filled('g-recaptcha-response') && !$this->verifyRecaptcha($request->input('g-recaptcha-response'))){
+
+                return response()->json([
+
+                    'status' => false,
+                    'message' => 'Please verify that you are not a robot.'
+
+                ]);
+
+            }
+
+            RateLimiter::hit($key,600);
 
             $user = User::where('email', $request->email)->first();
 

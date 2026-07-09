@@ -143,6 +143,57 @@ top:20px;
     padding:8px 16px;
     border:none;
 }
+
+/* ===================== BLOG (homepage list preview) ===================== */
+.blog-directory{ margin-top:10px; }
+.blog-directory .directory-header{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; flex-wrap:wrap; gap:10px;
+}
+.blog-directory .directory-header h2{
+    font-size:26px; margin:0; font-weight:700;
+}
+.blog-directory .directory-header p{
+    color:#8a8a8a; font-size:14px; margin:4px 0 0;
+}
+.blog-home-list{ display:flex; flex-direction:column; gap:14px; margin-bottom:22px; }
+
+.blog-home-row{
+    display:flex; gap:18px; text-decoration:none; color:#111827;
+    background:#fff; border:1px solid #e5e5e5; border-radius:14px;
+    padding:12px; transition:.2s ease;
+}
+.blog-home-row:hover{
+    border-color:var(--maincolor);
+    box-shadow:0 8px 22px rgba(0,0,0,.06);
+    transform:translateY(-2px);
+    color:#111827;
+}
+
+.blog-home-img{ flex:0 0 190px; width:190px; aspect-ratio:4/3; border-radius:10px; overflow:hidden; background:#f7f7f7; }
+.blog-home-img img{ width:100%; height:100%; object-fit:cover; display:block; transition:.3s; }
+.blog-home-row:hover .blog-home-img img{ transform:scale(1.04); }
+.blog-home-img-empty{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:26px; }
+
+.blog-home-body{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:2px 4px; }
+.blog-home-cat{
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--maincolor); margin-bottom:6px;
+}
+.blog-home-title{
+    font-size:17px; font-weight:700; line-height:1.35; margin:0 0 6px; color:#111827;
+}
+.blog-home-excerpt{
+    font-size:13.5px; color:#666; line-height:1.55; margin:0 0 10px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.blog-home-meta{ display:flex; gap:14px; font-size:12px; color:#999; flex-wrap:wrap; }
+.blog-home-meta span{ display:inline-flex; align-items:center; gap:5px; }
+
+.blog-empty-home{
+    text-align:center; padding:40px 20px; border:1px dashed #e0e0e0; border-radius:14px; color:#999;
+}
+
 @media (max-width: 768px){
 .mobile_v{
 display:none;
@@ -240,6 +291,11 @@ display:none;
         top:auto !important;
     }
 
+    /* blog list -> stack on mobile */
+    .blog-home-row{ flex-direction:column; }
+    .blog-home-img{ width:100%; flex-basis:auto; aspect-ratio:16/9; }
+    .blog-home-title{ font-size:15.5px; }
+
 }
 </style>
 <section class="py-5">
@@ -307,11 +363,11 @@ display:none;
 @endphp
 <div class="col-md-12 col-12 mb-4">
 
-             <div class="product-card trackClick 
-        {{ strtolower($item->keyword) == 'vvip' 
-        ? 'vvip-border' 
-        : (strtolower($item->keyword) == 'premium' 
-            ? 'premium-border' 
+             <div class="product-card trackClick
+        {{ strtolower($item->keyword) == 'vvip'
+        ? 'vvip-border'
+        : (strtolower($item->keyword) == 'premium'
+            ? 'premium-border'
             : '') }}"
         data-id="{{ $item->id }}"
         data-type="connect"
@@ -332,7 +388,7 @@ display:none;
         <div class="row g-0 h-100">
                     @if(in_array(strtolower($item->keyword), ['vvip','premium','top']))
 
-            
+
 <div class="col-4 col-md-3 d-flex p-0">
     <div class="product-img w-100">
     @if($isPremiumSlider && count($images) > 1)
@@ -395,7 +451,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
 
 <div class="{{ $isPremium ? 'col-8 col-md-9' : 'col-12' }} p-0"><div class="product-body">
 
-    
+
                 <div class="badge-premium">
 
                     {{ $item->keyword ?? 'Free' }}
@@ -481,8 +537,8 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
 
     </div>
         </div>
-       
-     
+
+
 
     </div>
 
@@ -524,7 +580,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
     <a href="/locations/{{ $city['slug'] }}"
        class="city-link">
         <span class="city-name">
-           {{ $city['name'] }} 
+           {{ $city['name'] }}
         </span>
         <span class="city-badge">
             {{ $city['count'] }}
@@ -537,6 +593,63 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
         VIEW ALL
     </button></a>
 </section>
+
+<!-- ===================== BLOG (just below "Browse by city") ===================== -->
+<section class="container blog-directory">
+
+    <div class="directory-header">
+        <div>
+            <h2>From the <strong>Blog</strong></h2>
+            <p>Guides, tips and updates from our team.</p>
+        </div>
+    </div>
+
+    @if($blogPosts->count())
+        <div class="blog-home-list">
+            @foreach($blogPosts as $post)
+            <a href="{{ url('/blog/'.$post->slug) }}" class="blog-home-row">
+                <div class="blog-home-img">
+                    @if($post->featured_image)
+                        <img src="{{ $post->featured_image }}"
+                             alt="{{ $post->featured_image_alt ?: $post->title }}"
+                             loading="lazy"
+                             width="{{ $post->featured_image_width }}"
+                             height="{{ $post->featured_image_height }}">
+                    @else
+                        <div class="blog-home-img-empty"><i class="fa-regular fa-newspaper"></i></div>
+                    @endif
+                </div>
+
+                <div class="blog-home-body">
+                    @if($post->category)
+                        <span class="blog-home-cat">{{ $post->category->name }}</span>
+                    @endif
+
+                    <h3 class="blog-home-title">{{ Str::limit($post->title, 70) }}</h3>
+
+                    <p class="blog-home-excerpt">
+                        {{ Str::limit($post->excerpt ?: strip_tags($post->content), 120) }}
+                    </p>
+
+                    <div class="blog-home-meta">
+                        <span><i class="fa-regular fa-calendar"></i> {{ optional($post->published_at)->format('d M Y') }}</span>
+                        <span><i class="fa-regular fa-clock"></i> {{ $post->reading_time_minutes }} min read</span>
+                    </div>
+                </div>
+            </a>
+            @endforeach
+        </div>
+
+        <a href="/blog"><button class="viewall">VIEW ALL</button></a>
+    @else
+        <div class="blog-empty-home">
+            <i class="fa-regular fa-newspaper" style="font-size:26px;display:block;margin-bottom:8px;"></i>
+            No blog posts published yet.
+        </div>
+    @endif
+
+</section>
+
 <script>
 document
 .getElementById('citySearch')

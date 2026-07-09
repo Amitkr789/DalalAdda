@@ -499,54 +499,197 @@ INFO CARD
                     @forelse($ads as $ad)
 
                     @php
-                        $imgs = safe_json($ad->images);
-                        $locs = safe_json($ad->locations);
-                    @endphp
+    $images = $ad->images ?? [];
 
-                    <div class="col-md-6 mb-4">
+    $firstImage = !empty($images[0])
+        ? asset('uploads/ads/'.$images[0])
+        : 'https://placehold.co/600x800';
 
-    <div class="product-card trackClick" onclick="window.location.href='{{ url('ad/'.$ad->slug) }}'" 
-   data-id="{{ $ad->id }}"
-   data-type="connect">
+    $isPremiumSlider = in_array(
+        strtolower($ad->keyword),
+        ['vvip','premium']
+    );
+@endphp
+<div class="col-md-12 col-12 mb-4">
 
-                <div class="product-img">
-                    
-                    <img src="{{ asset('uploads/ads/'.$ad->images[0]) }}">
+    <div class="product-card trackClick
+        {{ strtolower($ad->keyword) == 'vvip'
+        ? 'vvip-border'
+        : (strtolower($ad->keyword) == 'premium'
+            ? 'premium-border'
+            : '') }}"
+        data-id="{{ $ad->id }}"
+        data-type="connect"
+         onclick="window.location.href='{{ url('ad/'.$ad->slug) }}'">
 
-                  <!--   <div class="wishlist">
+        <!-- PREMIUM ICON -->
+        @if(in_array(strtolower($ad->keyword), ['vvip','premium']))
 
-                        <i class="fa-regular fa-heart"></i>
+        <div class="premium-badge">
 
-                    </div> -->
+            <i class="fa-solid fa-crown"></i>
 
-                </div>
+            {{($ad->keyword)}}
 
-                <div class="product-body">
+        </div>
 
-                    <div class="d-flex justify-content-between align-items-center">
+        @endif
+        <div class="row g-0 h-100">
+                    @if(in_array(strtolower($ad->keyword), ['vvip','premium','top']))
 
-                        <div class="badge-premium">
-                            {{ $ad->keyword ?? 'Premium' }}
-                        </div>
+
+<div class="col-4 col-md-3 d-flex p-0">
+    <div class="product-img w-100">
+    @if($isPremiumSlider && count($images) > 1)
+
+        <div id="adSlider{{ $ad->id }}"
+             class="carousel slide w-100"
+             data-bs-ride="carousel">
+
+            <div class="carousel-inner">
+
+                @foreach($images as $key => $img)
+
+                    <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
+
+                        <img src="{{ asset('uploads/ads/'.$img) }}"
+                             class="d-block w-100 ad-slider-img"
+                             alt="{{ $ad->title }}">
 
                     </div>
 
-                    <div class="title">
-                         {{ Str::limit($ad->title,25) }}
-                    </div>
-
-                    <div class="location">
-
-                        <i class="fa-solid fa-location-dot"></i>
-
-                        {{ $ad->locations[0] ?? '' }} • {{ $ad->keyword ?? 'Premium' }}
-
-                    </div>
-
-                </div>
-        
+                @endforeach
 
             </div>
+
+            <button class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#adSlider{{ $ad->id }}"
+                    data-bs-slide="prev">
+
+                <span class="carousel-control-prev-icon"></span>
+
+            </button>
+
+            <button class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#adSlider{{ $ad->id }}"
+                    data-bs-slide="next">
+
+                <span class="carousel-control-next-icon"></span>
+
+            </button>
+
+        </div>
+
+    @else
+
+
+            <img src="{{ $firstImage }}"
+                 alt="{{ $ad->title }}">
+
+
+
+    @endif
+        </div>
+</div>
+@endif
+            @php
+$isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
+@endphp
+
+<div class="{{ $isPremium ? 'col-8 col-md-9' : 'col-12' }} p-0"><div class="product-body">
+
+
+                <div class="badge-premium">
+
+                    {{ $ad->keyword ?? 'Free' }}
+
+                </div>
+
+            <div class="title phone_desc">
+
+                <a href="{{ url('ad/'.$ad->slug) }}" style="color:var(--maincolor);text-decoration: none;">{{ Str::limit($ad->title, 40) }}</a>
+
+
+            </div>
+            <div class="title deskto_desc">
+
+                <a href="{{ url('ad/'.$ad->slug) }}" style="color:var(--maincolor);text-decoration: none;">{{ Str::limit($ad->title, 60) }}</a>
+
+
+            </div>
+            <div class="description phone_desc" style="font-size:13px;">
+               {!! \Illuminate\Support\Str::words(strip_tags($ad->description), 12) !!}
+            </div>
+            <div class="description deskto_desc" style="font-size:13px;">
+               {!! \Illuminate\Support\Str::words(strip_tags($ad->description), 40) !!}
+            </div>
+
+            <div class="location mt-2 fw-bold">
+
+                <i class="fa-solid fa-location-dot"></i>
+
+                {{ $ad->locations[0] ?? 'Location' }}
+
+            </div>
+
+        </div>
+  @php
+    $keyword = strtolower($ad->keyword);
+@endphp
+
+@if(in_array($keyword, ['top','vvip','premium','vvip']))
+
+<div class="row mobile-action-row mx-2">
+    <div class="d-flex">
+
+        {{-- Call Button --}}
+        <a href="tel:{{ $ad->phone_number }}"
+           class="btn-call trackClick"
+           data-id="{{ $ad->id }}"
+           data-type="call"
+           style="position:relative;top:-30px;text-decoration:none;">
+
+            <button class="btn phone_btn">
+                <i class="fa-solid fa-phone"></i>
+                <span class="mobile_v">Call</span>
+            </button>
+
+        </a>
+
+        {{-- WhatsApp only for Combo, Premium, VVIP --}}
+        @if(in_array($keyword, ['premium','vvip']))
+
+        <a href="https://wa.me/{{ $ad->whatsapp_number }}"
+           target="_blank"
+           class="btn-whatsapp trackClick mx-2"
+           data-id="{{ $ad->id }}"
+           data-type="whatsapp"
+           style="position:relative;top:-30px;text-decoration:none;">
+
+            <button class="btn wh_btn">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span class="mobile_v">WhatsApp</span>
+            </button>
+
+        </a>
+
+        @endif
+
+    </div>
+</div>
+
+@endif
+
+
+
+    </div>
+        </div>
+
+
+
+    </div>
 
 </div>
 

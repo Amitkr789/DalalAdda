@@ -1,3 +1,9 @@
+
+<?php
+
+$__admin = auth('admin')->user();
+$can = fn($module) => $__admin && $__admin->hasAccess($module);
+?>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
 
@@ -171,15 +177,16 @@
             <span class="pc-mtext">Dashboard</span>
           </a>
         </li>
-
+        @if($can('users'))
         <li class="pc-item">
           <a href="{{ url('/admin/users') }}" class="pc-link">
             <span class="pc-micon"><i class="ti ti-users"></i></span>
             <span class="pc-mtext">Manage Users</span>
           </a>
         </li>
-
+        @endif
         {{-- ADVERTISEMENTS --}}
+        @if($can('users'))
         <li class="pc-item pc-caption"><label>Advertisements</label></li>
 
         <li class="pc-item pc-hasmenu">
@@ -194,14 +201,16 @@
             <li class="pc-item"><a class="pc-link" href="{{ url('/admin/categories') }}">Categories</a></li>
           </ul>
         </li>
-
+        @endif
+        @if($can('users'))
         <li class="pc-item">
           <a href="{{ url('/admin/category-forms') }}" class="pc-link">
             <span class="pc-micon"><i class="ti ti-forms"></i></span>
             <span class="pc-mtext">Manage Forms</span>
           </a>
         </li>
-
+        @endif
+        @if($can('users'))
         {{-- SUBSCRIPTIONS --}}
         <li class="pc-item pc-caption"><label>Subscriptions</label></li>
 
@@ -216,15 +225,18 @@
             <li class="pc-item"><a class="pc-link" href="{{ url('/admin/keywords') }}">Keywords Plan</a></li>
           </ul>
         </li>
-
+        @endif
+        @if($can('users'))
         <li class="pc-item">
           <a href="{{ url('admin/payments') }}" class="pc-link">
             <span class="pc-micon"><i class="ti ti-credit-card"></i></span>
             <span class="pc-mtext">Manage Payments</span>
           </a>
         </li>
+        @endif
 
         {{-- CONTENT --}}
+        @if($can('users'))
         <li class="pc-item pc-caption"><label>Content</label></li>
 
         <li class="pc-item pc-hasmenu">
@@ -239,15 +251,33 @@
             <li class="pc-item"><a class="pc-link" href="{{ url('/admin/footer-sections') }}">Footer</a></li>
           </ul>
         </li>
-
+        @endif
+        @if($can('users'))
         <li class="pc-item">
           <a href="{{ url('/admin/locations') }}" class="pc-link">
             <span class="pc-micon"><i class="ti ti-map-pin"></i></span>
             <span class="pc-mtext">Locations</span>
           </a>
         </li>
+        @endif
+        @if($can('users'))
+        <li class="pc-item">
+          <a href="{{ url('/admin/blog') }}" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-map-pin"></i></span>
+            <span class="pc-mtext">Blog</span>
+          </a>
+        </li>
+
+        <li class="pc-item">
+          <a href="{{ url('/admin/blog-categories') }}" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-map-pin"></i></span>
+            <span class="pc-mtext">Blog Category</span>
+          </a>
+        </li>
+        @endif
 
         {{-- SYSTEM --}}
+        @if($can('users'))
         <li class="pc-item pc-caption"><label>System</label></li>
 
         <li class="pc-item">
@@ -256,7 +286,7 @@
             <span class="pc-mtext">Clear Cache</span>
           </a>
         </li>
-
+        @endif
       </ul>
     </div>
   </div>

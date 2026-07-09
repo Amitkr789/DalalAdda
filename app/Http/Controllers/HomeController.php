@@ -34,7 +34,9 @@ class HomeController extends Controller
         ->orderBy('amount','asc')
         ->get();
     $keywords = Keyword::where('status',1)->get();
-    $countries = Country::all();
+    $countries = Country::where('status', 'active')
+    ->orderBy('name')
+    ->get();
     $categories = Category::latest()->get();
     return view('createad', compact(
         'plans',
@@ -44,8 +46,8 @@ class HomeController extends Controller
     ));
 
     }
-    // Home blade 
-  public function home()
+    // Home blade
+public function home()
 {
     $mumbai = AdsPost::with('user')
         ->get()
@@ -143,18 +145,24 @@ $cities = collect($cityCounts)
     })
     ->take(32);
 
+// Latest published posts for the homepage "From the Blog" strip.
+$blogPosts = \App\Models\BlogPost::published()
+                ->with('category')
+                ->latest('published_at')
+                ->take(4)
+                ->get();
 
 return view(
     'home',
     [
-        
+
         'featuredAds' => $featuredAds,
         'categories' => $categories,
-        'cities'  => $cities
+        'cities'  => $cities,
+        'blogPosts' => $blogPosts,
     ]
 );
 }
-
 
 
 public function Profile($slug)
@@ -242,7 +250,9 @@ public function Profile($slug)
         ->orderBy('amount','asc')
         ->get();
     $keywords = Keyword::where('status',1)->get();
-    $countries = Country::all();
+    $countries = Country::where('status', 'active')
+    ->orderBy('name')
+    ->get();
     $categories = Category::latest()->get();
 
 	$userId = auth()->id();
@@ -331,21 +341,21 @@ public function store(Request $request)
         'subcategory_id'   => 'required',
         'subscription_id'  => 'nullable|numeric',
     ]);
- 
+
     DB::beginTransaction();
- 
+
     try {
- 
+
         // ─────────────────────────────────────────────
         // IMAGE UPLOAD
         // ─────────────────────────────────────────────
         $uploadedImages = [];
         $uploadPath     = $_SERVER['DOCUMENT_ROOT'] . '/uploads/ads';
- 
+
         if (!file_exists($uploadPath)) {
             mkdir($uploadPath, 0775, true);
         }
- 
+
        if ($request->hasFile('images')) {
     foreach ($request->file('images') as $image) {
 
@@ -420,13 +430,13 @@ public function store(Request $request)
         if (!is_array($metaKeywords)) {
             $metaKeywords = [];
         }
- 
+
         // ─────────────────────────────────────────────
         // SLUG + PCK
         // ─────────────────────────────────────────────
         $slug = Str::slug($request->title) . '-' . Str::lower(Str::random(8));
         $pck  = substr(md5(time()), 0, 6);
- 
+
         // ─────────────────────────────────────────────
         // INSERT AD  (status = 3 → draft)
         // ─────────────────────────────────────────────
@@ -455,7 +465,7 @@ public function store(Request $request)
             'credits'        => 0,
             'status'         => 'active',   // draft — user must visit /promote/{pck} next
         ]);
- 
+
             // ─────────────────────────────────────────────
 // SAVE EXTRA DYNAMIC FIELDS (text/select/checkbox/etc.)
 // ─────────────────────────────────────────────
@@ -491,19 +501,19 @@ if ($request->hasFile('extra_fields')) {
 }
         DB::commit();
 
- 
+
         session()->forget('changed_ad_phone_number');
- 
+
         return response()->json([
             'status'  => true,
             'message' => 'Ad saved as draft',
             'pck'     => $pck,
         ]);
- 
+
     } catch (\Exception $e) {
- 
+
         DB::rollBack();
- 
+
         return response()->json([
             'status'  => false,
             'message' => $e->getMessage(),
@@ -1030,7 +1040,7 @@ public function search(Request $request, $filters = null)
     /*
     =====================================
     BOOST ROTATION ENGINE
-    
+
     Boost = kitni baar #1 pe aayega
 
     Example:
@@ -1038,7 +1048,7 @@ public function search(Request $request, $filters = null)
       Ad B boost=2 → pool: [B, B]
       Ad C boost=1 → pool: [C]
       Full pool    → [A, A, A, B, B, C]
-      
+
       Turn 1 → A (#1)
       Turn 2 → B (#1)
       Turn 3 → C (#1)
@@ -1086,7 +1096,7 @@ public function search(Request $request, $filters = null)
         // Step 3: Is turn pe #1 kaun hai
         $topAdId = $pool[($currentIndex - 1) % $poolSize];
 
-        // Step 4: #1 wale ko sabse aage, 
+        // Step 4: #1 wale ko sabse aage,
         //         baaki ko unke original boost order mein rakho
         $topAd      = $ads->firstWhere('id', $topAdId);
         $restOfAds  = $ads->filter(fn($ad) => $ad->id !== $topAdId)->values();
@@ -1734,7 +1744,9 @@ public function editAds($pck)
 
     $plans = Subscription::where('status',1)->orderBy('amount','asc')->get();
     $keywords = Keyword::where('status',1)->get();
-    $countries = Country::all();
+    $countries = Country::where('status', 'active')
+    ->orderBy('name')
+    ->get();
     $categories = Category::latest()->get();
 
     $states = State::where('country_id',$ad->country_id)->get();
@@ -2855,10 +2867,10 @@ public function PromoteAds($pck)
     $ad = AdsPost::where('pck', $pck)
         ->where('user_id', Auth::id())
         ->firstOrFail();
- 
+
     return view('promote', compact('ad'));
 }
- 
+
 // ------------------------------------------------------------------
 // RETURN ACTIVE PLANS (keywords) — called by promote blade via AJAX
 // ------------------------------------------------------------------
@@ -2870,26 +2882,26 @@ public function promotePlans()
             'id', 'keyword', 'plan_key',
             'credits', 'days', 'boost', 'description',
         ]);
- 
+
     return response()->json([
         'status' => true,
         'plans'  => $plans,
     ]);
 }
- 
+
 // ------------------------------------------------------------------
 // WALLET BALANCE — called by promote blade via AJAX
 // ------------------------------------------------------------------
 public function walletBalance()
 {
     $wallet = \App\Models\UserWallet::where('user_id', Auth::id())->first();
- 
+
     return response()->json([
         'status'  => true,
         'credits' => $wallet ? $wallet->credits : 0,
     ]);
 }
- 
+
 // ------------------------------------------------------------------
 // PROMOTE SUBMIT — deducts credits & saves/updates the ad slot
 // ------------------------------------------------------------------
@@ -3069,12 +3081,12 @@ public function freePublish(Request $request)
     $request->validate([
         'pck' => 'required|string|size:6',
     ]);
- 
+
     $ad = AdsPost::where('pck', $request->pck)
                  ->where('user_id', Auth::id())
                  ->where('status', 'active')   // must still be draft
                  ->firstOrFail();
- 
+
     $ad->update([
         'status'          => 'active',     // 1 = active / live
         'ad_type'         => 'free',
@@ -3082,7 +3094,7 @@ public function freePublish(Request $request)
         'is_featured'     => 0,
         'credits'         => 0,
     ]);
- 
+
     return response()->json([
         'status'  => true,
         'message' => 'Ad published for free',
@@ -3232,7 +3244,7 @@ public function myow()
 {
     $userId      = Auth::id();
     $currentTime = now();
- 
+
     /*
     ================================================
     FETCH ALL USER ADS WITH SLOT + KEYWORD
@@ -3242,12 +3254,12 @@ public function myow()
         ->where('user_id', $userId)
         ->latest('id')
         ->get();
- 
+
     /*
     ================================================
     ATTACH SLOT INFO + STATUS TO EACH AD
     ================================================
- 
+
     ad_status:
       'active'    → slot exists AND now() is between start_time & end_time
       'scheduled' → slot exists AND start_time > now()  (future slot)
@@ -3260,9 +3272,9 @@ $activeAds    = collect();
 $scheduledAds = collect();
 $expiredAds   = collect();
 $freeAds      = collect();
- 
+
     foreach ($ads as $ad) {
- 
+
         /*
         Get the LATEST slot for this ad
         (most recent promotion attempt)
@@ -3306,9 +3318,9 @@ if (!$latestSlot) {
 }
 
 $allAds->push($ad);
-       
+
     }
- 
+
     return view('myads', [
     'allAds'       => $allAds,
     'activeAds'    => $activeAds,
@@ -3317,7 +3329,7 @@ $allAds->push($ad);
     'freeAds'      => $freeAds,
 ]);
 }
- 
+
 // HomeController.php
 public function suspendAd($pck)
 {

@@ -1,0 +1,317 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  /* Note: user-select: none is generally discouraged for accessibility 
+     as it prevents users from using screen readers or copying info */
+  -webkit-user-select: none; 
+  user-select: none;
+  color: #222; /* High contrast text */
+}
+
+header {
+  /* Changed from #a9a9a9 (2.3:1 ratio) to #727272 (4.5:1 ratio) */
+  background: #727272; 
+  color: white;
+  padding: 10px;
+  text-align: center;
+}
+
+.logo {
+  max-width: 100px;
+  height: auto;
+}
+.profile-container {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 20px;
+}
+.profile-img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+th,
+td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+}
+th {
+  background: #f4f4f4;
+  color: #000; 
+
+}
+
+
+/* SEO & LCP Optimized Banner */
+.banner {
+  width: 100%;
+  /* Set a fixed height for mobile to improve LCP */
+  height: 250px; 
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  /* Aspect ratio helps the browser reserve space before the image loads */
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 768px) {
+  .banner {
+    /* Larger height for Desktop */
+    height: 448px; 
+    aspect-ratio: 21 / 9;
+  }
+}
+
+
+.container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: auto;
+}
+h1,
+h2 {
+  text-align: center;
+}
+
+/* City Grid Layout */
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+.city img {
+  width: 100%;
+  height: auto;
+  max-height: 212px;
+  object-fit: cover;
+  border-radius: 8px; /* Added for better UI */
+}
+
+/* Girls Grid Layout */
+.girls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+.girl img {
+  width: 100%;
+  aspect-ratio: 3 / 4; 
+  height: auto;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+  background-color: #f0f0f0; 
+}
+
+/* Ensure names under images have high contrast */
+.girl h3, .girl p {
+  color: #222 !important; /* Accessible high-contrast text */
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.tag {
+  padding: 5px 15px;
+  border-radius: 20px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tag-1 {
+  background: #d32f2f;
+}
+.tag-2 {
+  background: #c70039;
+}
+.tag-3 {
+  background: #900c3f;
+}
+.tag-4 {
+  background: #581845;
+}
+.tag-5 {
+  background: #1b5e20;
+}
+.tag-6 {
+  background: #27ae60;
+}
+.tag-7 {
+  background: #00796b;
+}
+.tag-8 {
+  background: #16a085;
+}
+.tag-9 {
+  background: #3498db;
+}
+.tag-10 {
+  background: #2980b9;
+}
+.tag-11 {
+  background: #9b59b6;
+}
+.tag-12 {
+  background: #8e44ad;
+}
+.tag-13 {
+  background: #34495e;
+}
+.tag-14 {
+  background: #2c3e50;
+}
+.tag-15 {
+  background: #9a7d0a;
+}
+.tag-16 {
+  background: #c27802;
+}
+.tag-17 {
+  background: #e67e22;
+}
+.tag-18 {
+  background: #d35400;
+}
+.tag-19 {
+  background: #e74c3c;
+}
+.tag-20 {
+  background: #c0392b;
+}
+
+
+footer {
+  background: #727272;
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+}
+
+
+@media (max-width: 600px) {
+  .city-grid,
+  .girls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.faq-section {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+.faq-section h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #a9a9a9;
+  display: inline-block;
+  width: 100%;
+  padding-bottom: 10px;
+}
+.faq-item {
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.faq-question {
+  background: #f9f9f9;
+  padding: 15px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.3s;
+}
+.faq-question:hover {
+  background: #f1f1f1;
+}
+.faq-question::after {
+  content: "+";
+  font-size: 20px;
+  color: #007bff;
+}
+.faq-answer {
+  padding: 0 15px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  background: #fff;
+  color: #555;
+  line-height: 1.6;
+}
+.faq-item.active .faq-answer {
+  padding: 15px;
+  max-height: 500px;
+  border-top: 1px solid #ddd;
+}
+.faq-item.active .faq-question::after {
+  content: "-";
+}
+
+/* Styling for the Service Overview Section */
+#service-overview {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 30px;
+  background-color: #ffffff;
+  border-left: 5px solid #9a7d0a; /* Darkened Gold */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#service-overview h2 {
+  color: #1a1a1a;
+  font-size: 1.8rem;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#service-overview p {
+  color: #444;
+  line-height: 1.8;
+  font-size: 1.1rem;
+  text-align: justify;
+}
+
+/* Link Styling */
+#service-overview a {
+  color: #8c6d05; /* Darker gold for links to meet 4.5:1 */
+  text-decoration: underline; /* Better for UX/SEO */
+  transition: color 0.3s ease, border-bottom 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+
+#service-overview a:hover {
+  color: #b8962e; /* Darker gold on hover */
+  border-bottom: 1px solid #b8962e;
+}
+
+#service-overview strong {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+

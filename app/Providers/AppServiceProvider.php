@@ -71,17 +71,14 @@ View::share(
         });
 
          $countries = Cache::remember(
-            'global_countries',
-            3600,
-            function(){
-
-                return Country::select(
-                    'id',
-                    'name'
-                )->get();
-
-            }
-        );
+    'global_countries',
+    3600,
+    function () {
+        return Country::select('id', 'name')
+            ->where('status', 'active')
+            ->get();
+    }
+);
 
         View::share(
             'countries',

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-
+use Illuminate\Support\Facades\Cache;
 use App\Models\Admin\Country;
 use App\Models\Admin\State;
 use App\Models\Admin\City;
@@ -72,6 +72,7 @@ class LocationController extends Controller
             'slug'        => Str::slug($countryName),
             'description' => null,
             'image'       => null,
+            'status' =>     'inactive',
         ]);
 
         $stateCount = 0;
@@ -259,5 +260,13 @@ class LocationController extends Controller
         $country->delete();
 
         return response()->json(['status' => true]);
+    }
+    public function toggleStatus($id)
+    {
+        $country = Country::findOrFail($id);
+        $country->status = $country->status === 'active' ? 'inactive' : 'active';
+        $country->save();
+        Cache::forget('global_countries');
+        return response()->json(['status' => $country->status]);
     }
 }
