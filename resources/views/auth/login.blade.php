@@ -360,6 +360,67 @@ body{
 
 .remember-row a:hover{ text-decoration:underline; }
 
+/* ===== PASSWORD SHOW/HIDE TOGGLE ===== */
+
+.toggle-password{
+    position:absolute;
+    top:0;
+    right:0;
+    height:100%;
+    width:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-size:14px;
+    z-index:2;
+}
+
+.toggle-password:hover{ color:var(--primary); }
+
+.input-box .form-control.has-toggle{
+    padding-right:44px;
+}
+
+/* ===== SOCIAL LOGIN ===== */
+
+.social-login{
+    display:flex;
+    gap:12px;
+    margin-bottom:6px;
+}
+
+.btn-social{
+    flex:1;
+    height:48px;
+    border-radius:50px;
+    border:1.5px solid #ececec;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--ink);
+    text-decoration:none;
+    transition:all .15s ease;
+}
+
+.btn-social:hover{
+    border-color:var(--primary);
+    color:var(--primary);
+    text-decoration:none;
+}
+
+.btn-social i{ font-size:15px; }
+
+.btn-social.google i{ color:#EA4335; }
+.btn-social.facebook i{ color:#1877F2; }
+
 .btn-pink{
     background:linear-gradient(45deg,var(--primary),var(--primary-soft));
     color:#fff;
@@ -590,9 +651,13 @@ body{
                 <input
                     type="password"
                     name="password"
-                    class="form-control"
+                    id="password"
+                    class="form-control has-toggle"
                     placeholder="Enter Password"
                 >
+                <button type="button" class="toggle-password" data-target="#password" tabindex="-1" aria-label="Show password">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
             </div>
 
             <div class="remember-row">
@@ -612,13 +677,44 @@ body{
 
         <div class="divider">or</div>
 
-        <p class="foot-note">Don't have an account? <a href="/register">Register Now</a></p>
+        <!-- SOCIAL LOGIN -->
+        <div class="social-login">
+            <a href="{{ url('/auth/google/redirect') }}" class="btn-social google">
+                <i class="fa-brands fa-google"></i> Google
+            </a>
+            <a href="{{ url('/auth/facebook/redirect') }}" class="btn-social facebook">
+                <i class="fa-brands fa-facebook-f"></i> Facebook
+            </a>
+        </div>
+
+        <p class="foot-note" style="margin-top:20px;">Don't have an account? <a href="/register">Register Now</a></p>
 
     </div>
 
 </div>
 
 <script>
+
+/* SHOW / HIDE PASSWORD */
+
+$(document).on('click', '.toggle-password', function(){
+
+    let target = $($(this).data('target'));
+    let icon = $(this).find('i');
+
+    if(target.attr('type') === 'password'){
+
+        target.attr('type','text');
+        icon.removeClass('fa-eye').addClass('fa-eye-slash');
+
+    }else{
+
+        target.attr('type','password');
+        icon.removeClass('fa-eye-slash').addClass('fa-eye');
+
+    }
+
+});
 
 $("#loginForm").submit(function(e){
 
@@ -712,6 +808,14 @@ $("#loginForm").submit(function(e){
     });
 
 });
+
+@if(session('error'))
+Swal.fire({
+    icon:'error',
+    title:'Error',
+    text:@json(session('error'))
+});
+@endif
 
 </script>
 

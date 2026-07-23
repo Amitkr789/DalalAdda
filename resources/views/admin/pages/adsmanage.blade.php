@@ -75,9 +75,10 @@
     .detail-kw{ color:var(--ink-soft); font-size:.78rem; }
 
     /* star / featured button */
-    .icon-btn{ width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:8px; color:var(--ink-soft); background:var(--surface); font-size:.95rem; }
+    .icon-btn{ width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:8px; color:var(--ink-soft); background:var(--surface); font-size:.95rem; transition:.15s; }
     .icon-btn:hover{ border-color:var(--ink); color:var(--ink); }
     .icon-btn.danger:hover{ border-color:var(--critical); color:var(--critical); }
+    .icon-btn.good:hover{ border-color:var(--good); color:var(--good); }
     .star-btn{ width:auto; min-width:32px; padding:0 9px; gap:5px; font-size:.8rem; font-weight:700; }
     .star-btn.active{ background:#FFF7E6; border-color:#F3D9A0; color:#9A7B12; }
 
@@ -87,6 +88,57 @@
     .status-select.st-active{ border-color:#BFE6D2; color:var(--good); background:#F3FBF7; }
     .status-select.st-blocked{ border-color:#EFDAD1; color:var(--critical); background:#FDF3EF; }
     .status-select.st-pending{ border-color:#F3E3B8; color:#9A7B12; background:#FFFBF0; }
+
+    /* ══════════════════════════════════════════════════════
+       APPROVAL — badge + accept/reject controls + reason note
+       ══════════════════════════════════════════════════════ */
+    .approval-wrap{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:190px; }
+
+    .approval-badge{
+        display:inline-flex; align-items:center; gap:5px;
+        padding:5px 11px; border-radius:50px;
+        font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+        white-space:nowrap; border:1px solid transparent;
+    }
+    .approval-badge i{ font-size:.75rem; }
+    .approval-badge.ap-pending  { background:#FFFBF0; color:#9A7B12; border-color:#F3E3B8; }
+    .approval-badge.ap-approved{ background:#F3FBF7; color:var(--good); border-color:#BFE6D2; }
+    .approval-badge.ap-rejected{ background:#FDF3EF; color:var(--critical); border-color:#EFDAD1; }
+
+    .approval-actions{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+    .approval-actions .icon-btn{
+        width:30px; height:28px; border:none; border-radius:0;
+        background:var(--surface); font-size:.8rem;
+    }
+    .approval-actions .icon-btn + .icon-btn{ border-left:1px solid var(--border); }
+    .approval-actions .icon-btn:hover:not(:disabled){ background:var(--paper); }
+    .approval-actions .approveBtn:hover:not(:disabled){ color:var(--good); }
+    .approval-actions .rejectBtn:hover:not(:disabled){ color:var(--critical); }
+    .approval-actions .icon-btn:disabled{ cursor:default; }
+    .approval-actions .approveBtn:disabled{ background:var(--good); color:#fff; }
+    .approval-actions .rejectBtn:disabled{ background:var(--critical); color:#fff; }
+
+    /* rejection reason note */
+    .rejection-note{
+        display:flex; align-items:flex-start; gap:6px;
+        background:#FDF3EF; border:1px solid #EFDAD1; border-radius:8px;
+        padding:6px 8px; margin-top:6px; width:100%; max-width:210px;
+    }
+    .rejection-note i.ti-message-2{ color:var(--critical); font-size:.78rem; margin-top:1px; flex-shrink:0; }
+    .rejection-note-text{
+        font-size:.72rem; line-height:1.35; color:var(--critical);
+        display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+        overflow:hidden; flex:1; cursor:default;
+    }
+    .rejection-edit-btn{
+        border:none; background:transparent; color:var(--critical); opacity:.55;
+        width:18px; height:18px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;
+        font-size:.68rem; border-radius:4px; transition:.15s;
+    }
+    .rejection-edit-btn:hover{ opacity:1; background:rgba(173,66,36,.1); }
+
+    /* approval badge (NEW) — old rule kept above; approvalBadge modifier target for JS */
+    .approvalBadge{ cursor:default; }
 
     .actions-cell{ display:flex; gap:6px; }
 
@@ -187,8 +239,9 @@
                                     <th>Images</th>
                                     <th>User</th>
                                     <th>Details</th>
+                                    <th>Approval</th>
                                     <th>Status</th>
-                                    <th width="110">Actions</th>
+                                    <th width="140">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -232,6 +285,37 @@
                                         <div class="detail-kw">{{ $ad->keyword ?? 'N/A' }}</div>
                                     </td>
                                     <td>
+                                        @php $approval = $ad->approval_status ?? 'pending'; @endphp
+                                        <div class="approval-wrap">
+                                            <span class="approval-badge ap-{{ $approval }} approvalBadge" data-id="{{ $ad->id }}">
+                                                @if($approval === 'approved')
+                                                    <i class="ti ti-check"></i> Approved
+                                                @elseif($approval === 'rejected')
+                                                    <i class="ti ti-x"></i> Rejected
+                                                @else
+                                                    <i class="ti ti-clock"></i> Pending
+                                                @endif
+                                            </span>
+                                            <div class="approval-actions">
+                                                <button class="icon-btn good approveBtn" data-id="{{ $ad->id }}" title="Accept this ad" {{ $approval === 'approved' ? 'disabled' : '' }}>
+                                                    <i class="ti ti-check"></i>
+                                                </button>
+                                                <button class="icon-btn danger rejectBtn" data-id="{{ $ad->id }}" data-reason="{{ $ad->rejection_reason }}" title="Reject this ad" {{ $approval === 'rejected' ? 'disabled' : '' }}>
+                                                    <i class="ti ti-x"></i>
+                                                </button>
+                                            </div>
+                                            @if($approval === 'rejected' && $ad->rejection_reason)
+                                                <div class="rejection-note">
+                                                    <i class="ti ti-message-2"></i>
+                                                    <span class="rejection-note-text" title="{{ $ad->rejection_reason }}">{{ $ad->rejection_reason }}</span>
+                                                    <button type="button" class="rejection-edit-btn editReasonBtn" data-id="{{ $ad->id }}" data-reason="{{ $ad->rejection_reason }}" title="Edit reason">
+                                                        <i class="ti ti-pencil"></i>
+                                                    </button>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td>
                                         <select class="status-select st-{{ strtolower($ad->status) }} changeStatus" data-id="{{ $ad->id }}">
                                             <option value="Active" {{ $ad->status == 'Active' ? 'selected' : '' }}>Active</option>
                                             <option value="Blocked" {{ $ad->status == 'Blocked' ? 'selected' : '' }}>Blocked</option>
@@ -240,6 +324,7 @@
                                     </td>
                                     <td>
                                         <div class="actions-cell">
+                                            <a class="icon-btn" href="{{ route('admin.ads.edit', $ad->id) }}" title="Edit"><i class="ti ti-edit"></i></a>
                                             <button class="icon-btn" data-bs-toggle="modal" data-bs-target="#viewModal{{ $ad->id }}" title="View"><i class="ti ti-eye"></i></button>
                                             <button class="icon-btn danger deleteBtn" data-id="{{ $ad->id }}" title="Delete"><i class="ti ti-trash"></i></button>
                                         </div>
@@ -299,7 +384,7 @@
                                 </div>
 
                                 @empty
-                                <tr><td colspan="8" class="empty-note">No advertisements found</td></tr>
+                                <tr><td colspan="9" class="empty-note">No advertisements found</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -350,6 +435,124 @@ $(document).on('change', '.changeStatus', function () {
         success: function () {
             $('.upload-loader').hide();
             Swal.fire({ icon: 'success', title: 'Status Updated', timer: 1500, showConfirmButton: false });
+        }
+    });
+});
+
+/* ==========================================================
+   APPROVAL — ACCEPT / REJECT (single ad)
+   ========================================================== */
+function setApprovalBadge($row, approval) {
+    let $badge = $row.find('.approvalBadge');
+    $badge.removeClass('ap-pending ap-approved ap-rejected').addClass('ap-' + approval);
+
+    let icon = approval === 'approved' ? 'ti-check' : (approval === 'rejected' ? 'ti-x' : 'ti-clock');
+    let label = approval === 'approved' ? 'Approved' : (approval === 'rejected' ? 'Rejected' : 'Pending');
+    $badge.html('<i class="ti ' + icon + '"></i> ' + label);
+
+    $row.find('.approveBtn').prop('disabled', approval === 'approved');
+    $row.find('.rejectBtn').prop('disabled', approval === 'rejected');
+}
+
+function renderRejectionNote($row, reason) {
+    $row.find('.rejection-note').remove();
+
+    if (!reason) return;
+
+    let esc = $('<div>').text(reason).html();
+    let id  = $row.find('.rejectBtn').data('id');
+
+    let $note = $(`
+        <div class="rejection-note">
+            <i class="ti ti-message-2"></i>
+            <span class="rejection-note-text" title="${esc}">${esc}</span>
+            <button type="button" class="rejection-edit-btn editReasonBtn" data-id="${id}" data-reason="${esc}" title="Edit reason">
+                <i class="ti ti-pencil"></i>
+            </button>
+        </div>
+    `);
+
+    $row.find('.approval-wrap').append($note);
+    $row.find('.rejectBtn').data('reason', reason).attr('data-reason', reason);
+}
+
+function askRejectionReason(defaultValue) {
+    return Swal.fire({
+        title: 'Reject this ad?',
+        input: 'textarea',
+        inputLabel: 'Reason (optional, shown to internal team only)',
+        inputPlaceholder: 'e.g. inappropriate images, incomplete details...',
+        inputValue: defaultValue || '',
+        showCancelButton: true,
+        confirmButtonColor: '#AD4224',
+        confirmButtonText: 'Reject'
+    });
+}
+
+$(document).on('click', '.approveBtn', function () {
+    let id = $(this).data('id');
+    let $row = $(this).closest('tr');
+
+    $.ajax({
+        url: '/admin/ads/approval',
+        type: 'POST',
+        data: { id: id, action: 'approved' },
+        success: function (res) {
+            setApprovalBadge($row, 'approved');
+            renderRejectionNote($row, null);
+            Swal.fire({ icon: 'success', title: 'Advertisement approved', timer: 1200, showConfirmButton: false });
+        },
+        error: function () {
+            Swal.fire({ icon: 'error', title: 'Could not approve ad' });
+        }
+    });
+});
+
+$(document).on('click', '.rejectBtn', function () {
+    let id = $(this).data('id');
+    let $row = $(this).closest('tr');
+
+    askRejectionReason('').then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '/admin/ads/approval',
+                type: 'POST',
+                data: { id: id, action: 'rejected', reason: result.value || '' },
+                success: function () {
+                    setApprovalBadge($row, 'rejected');
+                    renderRejectionNote($row, result.value || '');
+                    Swal.fire({ icon: 'success', title: 'Advertisement rejected', timer: 1200, showConfirmButton: false });
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Could not reject ad' });
+                }
+            });
+        }
+    });
+});
+
+/* EDIT AN EXISTING REJECTION REASON, WITHOUT LEAVING THE PAGE */
+$(document).on('click', '.editReasonBtn', function (e) {
+    e.stopPropagation();
+    let id = $(this).data('id');
+    let currentReason = $(this).data('reason');
+    let $row = $(this).closest('tr');
+
+    askRejectionReason(currentReason).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '/admin/ads/approval',
+                type: 'POST',
+                data: { id: id, action: 'rejected', reason: result.value || '' },
+                success: function () {
+                    setApprovalBadge($row, 'rejected');
+                    renderRejectionNote($row, result.value || '');
+                    Swal.fire({ icon: 'success', title: 'Reason updated', timer: 1200, showConfirmButton: false });
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Could not update reason' });
+                }
+            });
         }
     });
 });

@@ -398,6 +398,90 @@ body{
     padding-left:68px;
 }
 
+/* ===== PASSWORD SHOW/HIDE TOGGLE ===== */
+
+.toggle-password{
+    position:absolute;
+    top:0;
+    right:0;
+    height:100%;
+    width:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-size:14px;
+    z-index:2;
+}
+
+.toggle-password:hover{ color:var(--primary); }
+
+.input-box .form-control.has-toggle{
+    padding-right:44px;
+}
+
+/* ===== SOCIAL LOGIN ===== */
+
+.divider{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    margin:6px 0 20px;
+    position:relative;
+}
+
+.divider::before,
+.divider::after{
+    content:'';
+    position:absolute;
+    top:50%;
+    width:38%;
+    height:1px;
+    background:#ececec;
+}
+
+.divider::before{ left:0; }
+.divider::after{ right:0; }
+
+.social-login{
+    display:flex;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.btn-social{
+    flex:1;
+    height:48px;
+    border-radius:50px;
+    border:1.5px solid #ececec;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--ink);
+    text-decoration:none;
+    transition:all .15s ease;
+}
+
+.btn-social:hover{
+    border-color:var(--primary);
+    color:var(--primary);
+    text-decoration:none;
+}
+
+.btn-social i{ font-size:15px; }
+
+.btn-social.google i{ color:#EA4335; }
+.btn-social.facebook i{ color:#1877F2; }
+
 .otp-box{
     display:none;
 }
@@ -663,6 +747,18 @@ body{
         <h1 class="main-title">Create Your Account</h1>
         <p class="login-subtitle">Join thousands posting ads every day</p>
 
+        <!-- SOCIAL LOGIN -->
+        <div class="social-login">
+            <a href="{{ url('/auth/google/redirect') }}" class="btn-social google">
+                <i class="fa-brands fa-google"></i> Google
+            </a>
+            <a href="{{ url('/auth/facebook/redirect') }}" class="btn-social facebook">
+                <i class="fa-brands fa-facebook-f"></i> Facebook
+            </a>
+        </div>
+
+        <div class="divider">or register with email</div>
+
         <form id="registerForm">
             @csrf
 
@@ -702,9 +798,12 @@ body{
                     type="password"
                     name="password"
                     id="password"
-                    class="form-control"
+                    class="form-control has-toggle"
                     placeholder="Enter Password"
                 >
+                <button type="button" class="toggle-password" data-target="#password" tabindex="-1" aria-label="Show password">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
             </div>
 
             <div class="input-box">
@@ -712,9 +811,12 @@ body{
                 <input
                     type="password"
                     id="confirm_password"
-                    class="form-control"
+                    class="form-control has-toggle"
                     placeholder="Confirm Password"
                 >
+                <button type="button" class="toggle-password" data-target="#confirm_password" tabindex="-1" aria-label="Show password">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
             </div>
 
             <!-- OTP SECTION -->
@@ -773,6 +875,27 @@ body{
 <script>
 
 let otpSent = false;
+
+/* SHOW / HIDE PASSWORD */
+
+$(document).on('click', '.toggle-password', function(){
+
+    let target = $($(this).data('target'));
+    let icon = $(this).find('i');
+
+    if(target.attr('type') === 'password'){
+
+        target.attr('type','text');
+        icon.removeClass('fa-eye').addClass('fa-eye-slash');
+
+    }else{
+
+        target.attr('type','password');
+        icon.removeClass('fa-eye-slash').addClass('fa-eye');
+
+    }
+
+});
 
 /* REGISTER */
 
@@ -1026,6 +1149,14 @@ $(".resend-btn").click(function(){
     });
 
 });
+
+@if(session('error'))
+Swal.fire({
+    icon:'error',
+    title:'Error',
+    text:@json(session('error'))
+});
+@endif
 
 </script>
 

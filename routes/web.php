@@ -27,6 +27,9 @@ use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\BlogPublicController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SocialAuthController;
+use App\Http\Controllers\MobileVerificationController;
+
 
 Route::get('/', [HomeController::class, 'home']);
 Route::get('/login', [AuthController::class, 'login'])
@@ -155,14 +158,16 @@ Route::post(
 );
 
 // ---------------------------------------------------------------- ADS
+
 Route::prefix('admin')
 ->middleware(['admin', 'admin.permission:ads'])
 ->group(function(){
 
+    // ── added ->name(...) so ads-edit.blade.php's back/cancel links work ──
     Route::get(
         '/ads',
         [AdsController::class,'index']
-    );
+    )->name('admin.ads.index');
 
     Route::post(
         '/ads/status',
@@ -192,6 +197,17 @@ Route::prefix('admin')
         '/ads/bulk-homepage',
         [AdsController::class,'bulkHomepage']
     );
+
+    // ══════════════════════════════════════════
+    // NEW — only these two are actually new
+    // ══════════════════════════════════════════
+
+    // Admin "Edit Ad" page
+    Route::get('/ads/edit/{id}', [AdsController::class,'edit'])->name('admin.ads.edit');
+
+    // Single-ad accept / reject (separate from '/ads/status' above,
+    // which controls Active/Blocked/Pending, not approval)
+    Route::post('/ads/approval', [AdsController::class,'changeApproval']);
 
 });
 
@@ -615,3 +631,11 @@ Route::get('/blog/{blogPost:slug}', [BlogPublicController::class, 'show']);
  |  SEO — sitemap
  |----------------------------------------------------------------- */
 Route::get('/sitemap-blog.xml', [SitemapController::class, 'blog']);
+Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect']);
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback']);
+
+Route::middleware('auth')->group(function () {
+    Route::get('/verify-phone', [MobileVerificationController::class, 'show']);
+    Route::post('/verify-phone/send-otp', [MobileVerificationController::class, 'sendOtp']);
+    Route::post('/verify-phone/verify-otp', [MobileVerificationController::class, 'verifyOtp']);
+});

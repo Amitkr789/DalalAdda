@@ -365,6 +365,38 @@
 <!-- CKEDITOR -->
 <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
 
+{{--
+    VALIDATION / SAVE ERRORS
+    validateData() runs $request->validate(...) which redirects back
+    with the standard $errors bag on failure. The catch{} block in the
+    controller flashes session('error') when saving itself throws.
+    Neither was being rendered anywhere on this page, so failures were
+    silent. Both now surface as a red SweetAlert on load.
+--}}
+@if($errors->any())
+<script>
+Swal.fire({
+    icon: 'error',
+    title: 'Please fix the following',
+    html: `<ul style="text-align:left;padding-left:18px;margin:0;">
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>`
+});
+</script>
+@endif
+
+@if(session('error'))
+<script>
+Swal.fire({
+    icon: 'error',
+    title: 'Error',
+    text: @json(session('error'))
+});
+</script>
+@endif
+
 <script>
 $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
 

@@ -8,6 +8,7 @@ use App\Models\Admin\Country;
 use App\Models\Admin\State;
 use App\Models\Admin\City;
 use App\Models\AdsFieldValue;
+
 class AdsPost extends Model
 {
    protected $table = 'ads';
@@ -25,6 +26,8 @@ class AdsPost extends Model
     'locations',
     'credits',
     'status',
+    'approval_status',   // NEW — admin accept / reject
+    'rejection_reason',  // NEW — optional note when rejected
     'images',
     'phone_number',
     'whatsapp_number',

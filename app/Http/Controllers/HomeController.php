@@ -967,6 +967,7 @@ public function addWatermark($imageName)
     return true;
 }
 // SEARCH
+// SEARCH
 public function search(Request $request, $filters = null)
 {
     $currentTime = now();
@@ -1115,6 +1116,7 @@ public function search(Request $request, $filters = null)
     $topAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'top');
 
@@ -1140,6 +1142,7 @@ public function search(Request $request, $filters = null)
     $vvipAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'combo');
 
@@ -1165,6 +1168,7 @@ public function search(Request $request, $filters = null)
     $premiumAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'premium');
 
@@ -1202,6 +1206,7 @@ public function search(Request $request, $filters = null)
     $freeAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->whereNotIn('ads.id', $excludeIds);
 
     $applyFilters($freeAdsQuery);
@@ -1275,7 +1280,6 @@ public function search(Request $request, $filters = null)
         'topSubcategories' => $topSubcategories,
     ]);
 }
-
 public function trackClick(Request $request)
 {
     $request->validate([
@@ -2427,6 +2431,7 @@ public function category($categorySlug, $subcategorySlug = null)
     $topAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'top');
 
@@ -2450,6 +2455,7 @@ public function category($categorySlug, $subcategorySlug = null)
     $vvipAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'vvip');
 
@@ -2473,6 +2479,7 @@ public function category($categorySlug, $subcategorySlug = null)
     $premiumAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'premium');
 
@@ -2508,6 +2515,7 @@ public function category($categorySlug, $subcategorySlug = null)
     $freeAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->where('ads.category_id', $category->id)
         ->whereNotIn('ads.id', $excludeIds);
 
@@ -2670,6 +2678,7 @@ public function searchLocation($slug)
     $topAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'top');
 
@@ -2693,6 +2702,7 @@ public function searchLocation($slug)
     $vvipAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'vvip');
 
@@ -2716,6 +2726,7 @@ public function searchLocation($slug)
     $premiumAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
         ->where('keywords.plan_key', 'premium');
 
@@ -2751,6 +2762,7 @@ public function searchLocation($slug)
     $freeAdsQuery = AdsPost::query()
         ->with(['user', 'category', 'subcategory'])
         ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved') // NEW: admin-approved ads only
         ->whereNotIn('ads.id', $excludeIds);
 
     $applyLocation($freeAdsQuery);
@@ -2799,7 +2811,9 @@ public function searchLocation($slug)
     CITIES FOR TOP BAR
     =====================================
     */
-    $allAds = AdsPost::where('status', 'active')->get();
+    $allAds = AdsPost::where('status', 'active')
+        ->where('approval_status', 'approved') // NEW: admin-approved ads only
+        ->get();
     $cityCounts = [];
 
     foreach ($allAds as $ad) {
@@ -2826,7 +2840,6 @@ public function searchLocation($slug)
 
     return view('locations', compact('ads','cities'));
 }
-
 
 
 public function locationFilter()

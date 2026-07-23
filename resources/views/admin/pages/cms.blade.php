@@ -145,7 +145,7 @@
                                     </td>
                                     <td>
                                         <div class="actions-cell">
-                                            <a href="/admin/{{ $page->slug }}" target="_blank" class="icon-btn good">
+                                            <a href="/page/{{ $page->slug }}" target="_blank" class="icon-btn good">
                                                 <i class="ti ti-eye"></i> View
                                             </a>
                                             <a href="/admin/cms/edit/{{ $page->id }}" class="icon-btn dark">
