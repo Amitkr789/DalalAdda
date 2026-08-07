@@ -380,6 +380,18 @@ body {
 .slot-label { font-size: 13px; color: #6b7280; font-weight: 600; }
 .slot-time  { font-size: 13px; font-weight: 700; color: #111; }
 
+/* Active promotion → green theme instead of default pink */
+.slot-card.slot-card-active {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+.slot-card.slot-card-active i { color: #059669; }
+.slot-card.slot-card-active .slot-pill {
+    color: #059669;
+    border-color: #a7f3d0;
+}
+.slot-card.slot-card-active .slot-time { color: #065f46; }
+
 /* ── CONTACT ROW ── */
 .contact-row {
     display: flex;
@@ -739,11 +751,11 @@ $isPremiumSlider = in_array(
 
 <div class="col-md-12 col-12 mb-4">
 
-    <div class="product-card trackClick 
-        {{ strtolower($item->keyword) == 'vvip' 
-        ? 'vvip-border' 
-        : (strtolower($item->keyword) == 'premium' 
-            ? 'premium-border' 
+    <div class="product-card trackClick
+        {{ strtolower($item->keyword) == 'vvip'
+        ? 'vvip-border'
+        : (strtolower($item->keyword) == 'premium'
+            ? 'premium-border'
             : '') }}"
         data-id="{{ $item->id }}"
         data-type="connect"
@@ -764,7 +776,7 @@ $isPremiumSlider = in_array(
         <div class="row g-0 h-100">
                     @if(in_array(strtolower($item->keyword), ['vvip','premium','top']))
 
-            
+
 <div class="col-4 col-md-3 d-flex p-0">
     <div class="product-img w-100">
     @if($isPremiumSlider && count($images) > 1)
@@ -827,7 +839,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
 
 <div class="{{ $isPremium ? 'col-8 col-md-9' : 'col-12' }} p-0"><div class="product-body">
 
-    
+
                 <div class="badge-premium">
 
                     {{ $item->keyword ?? 'Free' }}
@@ -883,7 +895,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
                 <span class="mobile_v">Call</span>
             </button>
         </a>
-       
+
         {{-- WhatsApp only for Combo, Premium, VVIP --}}
         @if(in_array($keyword, ['premium','vvip']))
 
@@ -913,11 +925,11 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
 
     </div>
         </div>
-       
-     
+
+
 
     </div>
-    
+
 </div>
 
 
@@ -925,7 +937,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
     </div>
 @if($slot)
                 <div class="section-label">Promotion Slot</div>
-                <div class="slot-card">
+                <div class="slot-card {{ $adStatus === 'active' ? 'slot-card-active' : '' }}">
                     <i class="bi bi-clock-fill fs-5"></i>
                     <span class="slot-label">Slot:</span>
                     <span class="slot-pill">{{ $slot->slot_time }}</span>
@@ -976,7 +988,7 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
             <!-- Promote -->
             <a href="/promote/{{ $ad->pck }}" class="action-btn ab-promote">
                 <i class="bi bi-award-fill"></i>
-                Promote
+                {{ $slot ? 'Re-promote' : 'Promote' }}
             </a>
         </div>
 

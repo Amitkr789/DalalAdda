@@ -104,6 +104,32 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     letter-spacing:1px;
     text-transform:uppercase;
 }
+/* SLOT STRIP — Published Ads */
+.slot-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    font-size: 11px;
+    color: #6b7280;
+    font-weight: 600;
+    flex-wrap: wrap;
+    background: #fff0f7;
+    border-radius: 16px 16px 0 0;
+    margin-top: 20px;
+}
+.slot-strip i { color: #ff2e88; }
+.slot-strip .slot-pill {
+    background: #fff;
+    color: #ff2e88;
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.slot-strip.slot-strip-active { background: #ecfdf5; }
+.slot-strip.slot-strip-active i { color: #059669; }
+.slot-strip.slot-strip-active .slot-pill { color: #059669; }
 
 /* DROPDOWN */
 .dropdown-menu{
@@ -833,7 +859,7 @@ display:none;
         <div class="card-value">
             {{ $totalAds }}
         </div>
-	
+
 	<small>Showing total </small>
     </div>
 </div>
@@ -848,7 +874,7 @@ display:none;
         <div class="card-value">
             {{ $activeAds }}
         </div>
-	
+
 	<small>Bosting Now </small>
     </div>
 </div>
@@ -863,7 +889,7 @@ display:none;
         <div class="card-value">
             {{ $expiredAds }}
         </div>
-	
+
 	<small>Bosting Completed</small>
     </div>
 </div>
@@ -877,7 +903,7 @@ display:none;
         <div class="card-value">
             {{ $scheduledAds }}
         </div>
-	
+
 	<small>Bosting Upcomming</small>
     </div>
 </div>
@@ -1061,12 +1087,28 @@ display:none;
 @endphp
 
 <div class="col-md-12 col-12 mb-4">
-
-    <div class="product-card trackClick 
-        {{ strtolower($ad->keyword) == 'vvip' 
-        ? 'vvip-border' 
-        : (strtolower($ad->keyword) == 'premium' 
-            ? 'premium-border' 
+    {{-- SLOT TIME STRIP --}}
+    @if($ad->activeSlot)
+    <div class="slot-strip {{ ($ad->ad_status ?? '') === 'active' ? 'slot-strip-active' : '' }}">
+        <i class="fa-solid fa-clock"></i>
+        <span>Slot:</span>
+        <span class="slot-pill">{{ $ad->activeSlot->slot_time }}</span>
+        <span>{{ \Carbon\Carbon::parse($ad->activeSlot->start_time)->format('d M, h:i A') }}</span>
+        <span>→</span>
+        <span>{{ \Carbon\Carbon::parse($ad->activeSlot->end_time)->format('d M, h:i A') }}</span>
+        @if($ad->activeSlot->boost > 1)
+        <span class="slot-pill"><i class="fa-solid fa-rocket"></i> {{ $ad->activeSlot->boost }}× Boost</span>
+        @endif
+        @if($ad->activeSlot->duration > 1)
+        <span class="slot-pill">{{ $ad->activeSlot->duration }} Days</span>
+        @endif
+    </div>
+    @endif
+    <div class="product-card trackClick
+        {{ strtolower($ad->keyword) == 'vvip'
+        ? 'vvip-border'
+        : (strtolower($ad->keyword) == 'premium'
+            ? 'premium-border'
             : '') }}"
         data-id="{{ $ad->id }}"
         data-type="connect"
@@ -1087,7 +1129,7 @@ display:none;
         <div class="row g-0 h-100">
                     @if(in_array(strtolower($ad->keyword), ['vvip','premium','top']))
 
-            
+
 <div class="col-4 col-md-3 d-flex p-0">
     <div class="product-img w-100">
     @if($isPremiumSlider && count($images) > 1)
@@ -1150,7 +1192,7 @@ $isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
 
 <div class="{{ $isPremium ? 'col-8 col-md-9' : 'col-12' }} p-0"><div class="product-body">
 
-    
+
                 <div class="badge-premium">
 
                     {{ $ad->keyword ?? 'Free' }}
@@ -1206,7 +1248,7 @@ $isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
                 <span class="mobile_v">Call</span>
             </button>
         </a>
-       
+
         {{-- WhatsApp only for Combo, Premium, VVIP --}}
         @if(in_array($keyword, ['premium','vvip']))
 
@@ -1236,11 +1278,11 @@ $isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
 
     </div>
         </div>
-       
-     
+
+
 
     </div>
-    
+
 </div>
 <div class="row">
     <div class="col-3">
@@ -1272,7 +1314,7 @@ $isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
         <a href="/promote/{{$ad->pck}}"><div class="card_sus text-center">
            <span>
              <i class="bi bi-award-fill"></i><br>
-                <label>Promote</label>
+                <label>{{ $ad->activeSlot ? 'Re-promote' : 'Promote' }}</label>
             </span>
         </div>
     </a>
@@ -1308,7 +1350,7 @@ $isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
                 </div>
 
                 <button class="btn btn-pink w-100 mt-3">
-                    Verified                
+                    Verified
                 </button>
 
             </div>
@@ -2818,7 +2860,7 @@ $(document).on(
                 slot_time:slotTime,
 
                 slot_date:slotDate,
-		
+
 		credits:getTotao
             },
 
@@ -2916,7 +2958,7 @@ $(document).on(
                 slot_time:slotTime,
 
                 slot_date:slotDate,
-		
+
 		credits:getTotao
 
             },
@@ -3579,7 +3621,7 @@ function changeMainImage(img){
     $("#adModalImage").attr("src", img);
 
 }
-// 
+//
 
 // =====================================
 // COUNTRY CHANGE
@@ -3717,7 +3759,7 @@ let location =
     });
 
     if(exists){
-   
+
         Swal.fire({
 
     icon:'error',
@@ -3760,7 +3802,7 @@ $(document).on("click",".remove-location",function(){
     $(this).closest(".location-tag").remove();
 
     updateLocationCount();
-  
+
 
 });
 
@@ -4052,7 +4094,7 @@ formData.append(
 
             // SUCCESS ALERT
             if(res.status){
-    
+
         Swal.fire({
 
             icon:'success',
@@ -4064,7 +4106,7 @@ formData.append(
             confirmButtonColor:'#ff2e88'
 
         });
-    
+
         $("#publishAdBtn")
         .html("Publish Ad")
         .prop("disabled", false);
@@ -4180,13 +4222,13 @@ function fetchAds(){
                     : 'https://placehold.co/600x400';
 
                     html += `
-                    
+
                     <div class="swiper-slide">
 
                         <div class="ad-slide-card openAdModal"
 
                             data-id="${ad.id}"
-                            data-pck="${ad.pck}"     
+                            data-pck="${ad.pck}"
 
                             data-bs-toggle="modal"
 
@@ -4880,7 +4922,7 @@ $(document).on(
 
         if(exists){
 
-          
+
 
             Swal.fire({
 

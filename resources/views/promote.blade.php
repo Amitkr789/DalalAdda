@@ -171,6 +171,37 @@ body {
     flex-shrink: 0;
 }
 
+/* ── ACTIVE PLAN NOTICE ── */
+.active-plan-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff7e6;
+    border: 1px dashed #ffcc66;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #8a5a00;
+    line-height: 1.5;
+}
+.active-plan-note i { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+.active-plan-note b { color: #8a5a00; }
+
+.plan-active-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff7e6;
+    color: #b8860b;
+    border: 1px solid #ffcc66;
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
 /* ── DATE PILLS ── */
 .date-scroll {
     display: flex;
@@ -202,6 +233,11 @@ body {
 .date-pill.active .day-num  { color: var(--pink); }
 .date-pill.active .day-name,
 .date-pill.active .month    { color: var(--pink); }
+
+.date-pill.locked {
+    opacity: .5;
+    pointer-events: none;
+}
 
 /* ── TIME SESSION ── */
 .session-grid {
@@ -298,6 +334,7 @@ body {
     background: white;
     cursor: pointer;
     transition: .2s;
+    position: relative;
 }
 .dur-chip:hover  { border-color: var(--pink); color: var(--pink); }
 .dur-chip.active {
@@ -306,6 +343,14 @@ body {
     color: white;
     box-shadow: 0 4px 14px var(--pink-shadow);
 }
+
+/* Duration jo already committed se kam hai — select nahi ho sakta */
+.dur-chip.locked {
+    opacity: .4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+.dur-chip.locked:hover { border-color: var(--border); color: inherit; }
 
 /* ── BOOST SLIDER ── */
 .boost-track {
@@ -607,6 +652,31 @@ const state = {
     boostMul:     1,
 };
 
+/*
+=====================================================
+ACTIVE PROMOTION STATE
+-----------------------------------------------------
+Agar is ad ka koi plan already promote hai aur abhi
+expire nahi hua, /promote/active/{pck} se yahan data
+aayega:
+  { active: true, plan_id, duration, start_time, end_time }
+Isse:
+  - us plan ko auto-select/highlight karte hain
+  - us plan ke liye jo dates ABHI CHAL RAHI HAIN
+    (start_time se end_time tak, dono inclusive) unhe
+    LOCK kar dete hain — kyunki wahan koi naya slot select
+    karne ka matlab hi nahi, wo din already promote hain
+  - end date ke turant baad wala pehla din auto-select
+    hota hai — extension yahin se shuru hoga
+  - "Duration" ab yahan sirf "kitne NAYE din add karne
+    hain" ka matlab rakhta hai, isliye duration chips par
+    koi minimum-lock nahi lagta — jitne bhi extra din
+    chuno, wo already-active din ke turant baad jud jaate
+    hain, purane din kabhi disturb nahi hote
+=====================================================
+*/
+let activePromo = { active: false };
+
 /* Duration options */
 const DURATIONS = [
     { label: '1 Day', days: 1, mul: 1 },
@@ -690,19 +760,57 @@ const PLAN_ICONS = {
 
 /* =====================================================
    BUILD 7-DAY DATE PILLS
+   — agar yeh plan currently active hai, dates uske
+     start_time se end_time tak (dono inclusive) LOCKED
+     rehte hain, kyunki wo din already promote ho chuke
+     hain. End date ke turant baad wala pehla din hi
+     pre-selected hota hai — wahin se extension shuru
+     hoga. Window bhi us pehle free din tak cover karne
+     ke liye extend hoti hai.
 ===================================================== */
 function buildDates(planId) {
     const days   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const today  = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const isActivePlan = activePromo.active && Number(activePromo.plan_id) === Number(planId);
+
+    let lockUntilDate = null; // pills on/before this date are already running — locked
+    let selectDate     = null; // first free day, right after the active promo ends
+    let daysToShow      = 7;
+
+    if (isActivePlan && activePromo.end_time) {
+        // end_time looks like "2026-08-13 00:00:00" — take date part only
+        const endDateStr = activePromo.end_time.split(' ')[0];
+        lockUntilDate = new Date(endDateStr + 'T00:00:00');
+
+        selectDate = new Date(lockUntilDate);
+        selectDate.setDate(selectDate.getDate() + 1);
+
+        const diffDays = Math.round((selectDate - today) / (1000 * 60 * 60 * 24));
+        daysToShow = Math.max(daysToShow, diffDays + 7); // show a week starting from selectDate
+    }
+
     let html = '<div class="date-scroll" id="dateScroll-' + planId + '">';
-    for (let i = 0; i < 7; i++) {
-        const d   = new Date(today);
+    for (let i = 0; i < daysToShow; i++) {
+        const d = new Date(today);
         d.setDate(today.getDate() + i);
         const iso   = d.toISOString().split('T')[0];
         const label = i === 0 ? 'Today' : days[d.getDay()];
+
+        let isLocked = false;
+        let isActive = (i === 0);
+
+        if (lockUntilDate) {
+            // Locked while this day falls within the already-running window
+            // (start .. end, inclusive). The day right after end_time is free.
+            isLocked = d.getTime() <= lockUntilDate.getTime();
+            isActive = (d.getTime() === selectDate.getTime());
+        }
+
         html += `
-            <div class="date-pill ${i === 0 ? 'active' : ''}" data-date="${iso}" data-plan="${planId}">
+            <div class="date-pill ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}" data-date="${iso}" data-plan="${planId}">
                 <span class="day-name">${label}</span>
                 <span class="day-num">${d.getDate()}</span>
                 <span class="month">${months[d.getMonth()]}</span>
@@ -738,6 +846,11 @@ function buildSessions(planId) {
 
 /* =====================================================
    BUILD DURATION CHIPS
+   — "duration" ab hamesha "kitne naye din add karne hain"
+     ka matlab rakhta hai (extend ho ya fresh promotion),
+     isliye koi bhi chip disable/lock nahi hoti. User
+     jitne bhi din chune, wo already-locked dates ke
+     turant baad hi jud jaate hain.
 ===================================================== */
 function buildDurations(planId) {
     return DURATIONS.map(d =>
@@ -764,8 +877,26 @@ function renderPlan(p) {
         p.boost ? p.boost + '× boost' : '',
     ].filter(Boolean).map(f => `<li>${f}</li>`).join('');
 
+    const isActivePlan = activePromo.active && Number(activePromo.plan_id) === Number(p.id);
+
+    const activeBadge = isActivePlan
+        ? `<span class="plan-active-badge"><i class="bi bi-check-circle-fill"></i> Currently active — ${activePromo.duration} days</span>`
+        : '';
+
+    const activeNote = isActivePlan
+        ? `<div class="active-plan-note">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>
+                    <b>This plan is already running for ${activePromo.duration} days.</b><br>
+                    Every day it's currently live for is locked below — you can't select those again.
+                    Pick how many extra days to add and they'll start right after your current
+                    promotion ends, so none of your already-active days are lost or reset.
+                </div>
+            </div>`
+        : '';
+
     return `
-<div class="plan-card" id="planCard-${p.id}"
+<div class="plan-card ${isActivePlan ? 'selected' : ''}" id="planCard-${p.id}"
      data-plan-id="${p.id}"
      data-plan-key="${p.plan_key}"
      data-base-credits="${p.credits}"
@@ -776,6 +907,7 @@ function renderPlan(p) {
             <div class="plan-name">${p.keyword}</div>
             <div class="plan-short">${p.description || ''}</div>
             <ul class="feature-list mt-1">${featurePills}</ul>
+            ${activeBadge}
         </div>
         <div class="plan-price-tag">${p.credits} cr</div>
         <i class="bi bi-chevron-down plan-chevron"></i>
@@ -788,6 +920,9 @@ function renderPlan(p) {
                 <span class="step-num">1</span> Choose Date
             </div>
             ${buildDates(p.id)}
+            ${isActivePlan ? `<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+                <i class="bi bi-lock-fill"></i> Dates through your current plan's end date are locked — they're already running.
+            </div>` : ''}
         </div>
 
         <!-- STEP 2: TIME -->
@@ -817,6 +952,8 @@ function renderPlan(p) {
                 ${buildBoosts(p.id)}
             </div>
         </div>
+
+        ${activeNote}
 
     </div>
 </div>`;
@@ -900,22 +1037,63 @@ $(document).ready(function () {
         if (r.status) $('#walletDisplay').text(r.credits + ' credits');
     });
 
-    /* ── Load plans ── */
-    $.get('/promote/plans', function (r) {
-        if (!r.status || !r.plans.length) {
-            $('#plansList').html('<p class="text-muted text-center py-4">No active plans available.</p>');
-            return;
+    /*
+    ── Load active promotion info, THEN load plans ──
+    Plans render depends on activePromo (badge/lock/pre-select),
+    isliye pehle active-promotion check complete hona chahiye.
+    */
+    $.get('/promote/active/' + AD_PCK, function (ar) {
+        if (ar && ar.status) {
+            activePromo = ar;
         }
-        let html = '';
-        r.plans.forEach(p => { html += renderPlan(p); });
-        $('#plansList').html(html);
-
-        /* Pre-select today on every plan */
-        const today = new Date().toISOString().split('T')[0];
-        r.plans.forEach(p => {
-            $(`.date-pill[data-date="${today}"][data-plan="${p.id}"]`).addClass('active');
-        });
+    }).always(function () {
+        loadPlans();
     });
+
+    function loadPlans() {
+        $.get('/promote/plans', function (r) {
+            if (!r.status || !r.plans.length) {
+                $('#plansList').html('<p class="text-muted text-center py-4">No active plans available.</p>');
+                return;
+            }
+            let html = '';
+            r.plans.forEach(p => { html += renderPlan(p); });
+            $('#plansList').html(html);
+
+            /* Pre-select today on every plan EXCEPT the currently active one
+               (buildDates already selected & locked its own dates) */
+            const today = new Date().toISOString().split('T')[0];
+            r.plans.forEach(p => {
+                const isActivePlan = activePromo.active && Number(activePromo.plan_id) === Number(p.id);
+                if (!isActivePlan) {
+                    $(`.date-pill[data-date="${today}"][data-plan="${p.id}"]`).addClass('active');
+                }
+            });
+
+            /*
+            Agar koi plan already active hai, use auto-open karo
+            aur uski pehli free date (end_time ke turant baad wala din)
+            state mein bhar do, taaki user ko turant dikhe ki
+            extension kahan se shuru hoga. Duration abhi khali
+            rehta hai — user khud chunega ki kitne naye din add
+            karne hain.
+            */
+            if (activePromo.active) {
+                const $card = $(`#planCard-${activePromo.plan_id}`);
+                if ($card.length) {
+                    state.planId      = activePromo.plan_id;
+                    state.planKey     = $card.data('plan-key');
+                    state.planCredits = parseInt($card.data('base-credits')) || 0;
+                    state.planBoost   = parseInt($card.data('boost'))        || 1;
+
+                    const $preselected = $(`.date-pill.active[data-plan="${activePromo.plan_id}"]`);
+                    state.date = $preselected.data('date') || today;
+
+                    calcPrice();
+                }
+            }
+        });
+    }
 
     /* ─── PLAN CLICK ─── */
     $(document).on('click', '.plan-header', function () {
@@ -931,9 +1109,11 @@ $(document).ready(function () {
             state.planCredits = parseInt($card.data('base-credits')) || 0;
             state.planBoost   = parseInt($card.data('boost'))        || 1;
 
-            // pick today's date
-            const $today = $(`.date-pill.active[data-plan="${pid}"]`);
-            state.date   = $today.data('date') || new Date().toISOString().split('T')[0];
+            // pick the pre-selected date (today, or the first free day after
+            // the active promo's end date, as already marked by buildDates)
+            const $preselected = $(`.date-pill.active[data-plan="${pid}"]`);
+            state.date = $preselected.data('date') || new Date().toISOString().split('T')[0];
+
             calcPrice();
         } else {
             state.planId = null;
@@ -942,6 +1122,7 @@ $(document).ready(function () {
 
     /* ─── DATE PILL ─── */
     $(document).on('click', '.date-pill', function () {
+        if ($(this).hasClass('locked')) return;
         const pid = $(this).data('plan');
         $(`#dateScroll-${pid} .date-pill`).removeClass('active');
         $(this).addClass('active');
@@ -1007,6 +1188,17 @@ $(document).ready(function () {
 
     /* ─── DURATION CHIP ─── */
     $(document).on('click', '.dur-chip', function () {
+        // Locked chip = shorter than the already-committed duration. Block selection.
+        if ($(this).data('locked') == 1 || $(this).hasClass('locked')) {
+            Swal.fire({
+                icon: 'info',
+                title: "Can't reduce duration",
+                text: 'This plan is already active for ' + activePromo.duration + ' days. You can only extend it, not shorten it.',
+                confirmButtonColor: '#ff2e88'
+            });
+            return;
+        }
+
         const pid = $(this).data('plan');
         $(`[data-plan="${pid}"].dur-chip`).removeClass('active');
         $(this).addClass('active');
@@ -1069,19 +1261,23 @@ const total = Math.ceil(
     base * slotFactor * durMul * boostMul
 );
 
+        const isExtend = activePromo.active && Number(activePromo.plan_id) === Number(state.planId);
+
         Swal.fire({
             icon: 'question',
-            title: 'Confirm Promotion',
+            title: isExtend ? 'Confirm Extension' : 'Confirm Promotion',
             html: `
                 <p style="font-size:14px;color:#555;">
                     <b>${total} credits</b> will be deducted from your wallet.
                 </p>
                 <p style="font-size:13px;color:#888;">
                     Plan: ${state.planKey} &nbsp;|&nbsp; ${state.durationLabel} &nbsp;|&nbsp; Boost ${state.boost}×
-                </p>`,
+                </p>
+                ${isExtend ? `<p style="font-size:12px;color:#b8860b;">This adds ${state.durationDays} more day(s) right after your current promotion ends. Your already-active days stay untouched.</p>` : ''}
+                `,
             showCancelButton: true,
             confirmButtonColor: '#ff2e88',
-            confirmButtonText: 'Yes, Promote!'
+            confirmButtonText: isExtend ? 'Yes, Extend!' : 'Yes, Promote!'
         }).then(result => {
             if (!result.isConfirmed) return;
 
@@ -1105,7 +1301,7 @@ const total = Math.ceil(
                     if (r.status) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Ad Promoted!',
+                            title: isExtend ? 'Ad Extended!' : 'Ad Promoted!',
                             text: 'Your ad is now live.',
                             timer: 2000,
                             showConfirmButton: false

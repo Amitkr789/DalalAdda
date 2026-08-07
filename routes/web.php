@@ -301,7 +301,7 @@ Route::post(
 Route::get('/profile-data', [HomeController::class, 'profileData']);
 Route::post('/update-profile', [HomeController::class, 'updateProfile']);
 Route::delete('/delete-profile', [HomeController::class, 'deleteProfile']);
-
+Route::get('/promote/active/{pck}', [HomeController::class, 'activePromotion']);
 // ---------------------------------------------------------------- KEYWORDS
 Route::prefix('admin')
 ->middleware(['admin', 'admin.permission:keywords'])

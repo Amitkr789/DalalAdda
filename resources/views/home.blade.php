@@ -10,6 +10,70 @@
     border-radius:20px;
     padding:35px;
     margin-bottom:25px;
+}/* ===================== IMPORTANT NOTICE MODAL ===================== */
+.notice-modal-content{
+    border:none;
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(255,46,136,0.25);
+}
+.notice-icon{
+    width:64px;
+    height:64px;
+    margin:0 auto 15px;
+    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    color:#fff;
+    box-shadow:0 8px 20px rgba(255,46,136,0.3);
+}
+.notice-title{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    color:#111827;
+    margin-bottom:15px;
+    font-size:22px;
+}
+.notice-text{
+    font-size:14px;
+    color:#555;
+    line-height:1.7;
+    margin-bottom:10px;
+    text-align:left;
+}
+.notice-lang-btn{
+    background:#fff0f7;
+    color:#ff2e88;
+    border:2px solid #ffd6e8;
+    border-radius:50px;
+    padding:8px 20px;
+    font-size:13px;
+    font-weight:600;
+    transition:.3s;
+}
+.notice-lang-btn:hover{
+    background:#ff2e88;
+    color:#fff;
+    border-color:#ff2e88;
+}
+.notice-ok-btn{
+    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    color:#fff !important;
+    border:none;
+    border-radius:50px;
+    padding:12px;
+    font-weight:700;
+    font-size:15px;
+    box-shadow:0 8px 20px rgba(255,46,136,0.3);
+    transition:.3s;
+}
+.notice-ok-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 25px rgba(255,46,136,0.4);
+    color:#fff;
 }
 
 .category-title{
@@ -649,8 +713,91 @@ $isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
     @endif
 
 </section>
+<!-- IMPORTANT NOTICE MODAL -->
+<div class="modal fade" id="importantNoticeModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content notice-modal-content">
+      <div class="modal-body text-center p-4">
+
+        <div class="notice-icon">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+
+        <!-- ENGLISH -->
+        <div id="noticeEnglish">
+            <h4 class="notice-title">Important Notice</h4>
+            <p class="notice-text">
+                As per <strong>dalaladda.com's</strong> policy, please do not make any <strong>advance payment</strong> to anyone while viewing or contacting any Ad.
+            </p>
+            <p class="notice-text">
+                If you make a payment against this policy, you will be solely responsible for it.
+            </p>
+        </div>
+
+        <!-- HINDI -->
+        <div id="noticeHindi" style="display:none;">
+            <h4 class="notice-title">महत्वपूर्ण सूचना</h4>
+            <p class="notice-text">
+                <strong>dalaladda.com</strong> की नीति के अनुसार, किसी भी विज्ञापन (Ads) को देखने या संपर्क करने पर किसी को भी <strong>अग्रिम भुगतान (Advance Payment)</strong> न करें।
+            </p>
+            <p class="notice-text">
+                यदि आप नीति के खिलाफ जाकर कोई भुगतान करते हैं, तो इसके लिए आप स्वयं जिम्मेदार होंगे।
+            </p>
+        </div>
+
+        <button type="button" class="btn notice-lang-btn mb-3" id="noticeLangToggle">
+            <i class="fa-solid fa-language"></i> हिंदी में पढ़ें
+        </button>
+
+        <button type="button" class="btn notice-ok-btn w-100" id="noticeOkBtn">
+            I Agree / समझ गया
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+    // FIRST VISIT CHECK
+    if (!localStorage.getItem('dalaladda_notice_seen')) {
+
+        var noticeModal = new bootstrap.Modal(
+            document.getElementById('importantNoticeModal')
+        );
+        noticeModal.show();
+    }
+
+    // LANGUAGE TOGGLE
+    document.getElementById('noticeLangToggle').addEventListener('click', function () {
+
+        let eng = document.getElementById('noticeEnglish');
+        let hin = document.getElementById('noticeHindi');
+
+        if (eng.style.display === 'none') {
+            eng.style.display = 'block';
+            hin.style.display = 'none';
+            this.innerHTML = '<i class="fa-solid fa-language"></i> हिंदी में पढ़ें';
+        } else {
+            eng.style.display = 'none';
+            hin.style.display = 'block';
+            this.innerHTML = '<i class="fa-solid fa-language"></i> Read in English';
+        }
+    });
+
+    // OK / AGREE CLICK — save so it never shows again
+    document.getElementById('noticeOkBtn').addEventListener('click', function () {
+
+        localStorage.setItem('dalaladda_notice_seen', '1');
+
+        let modalEl = document.getElementById('importantNoticeModal');
+        let modalInstance = bootstrap.Modal.getInstance(modalEl);
+        modalInstance.hide();
+    });
+
+});
 document
 .getElementById('citySearch')
 .addEventListener('keyup', function(){

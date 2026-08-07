@@ -97,20 +97,19 @@ public function home()
                 )
                 ->limit(8)
                 ->get();
-                $featuredAds = AdsPost::where(
-                    'is_featured',
-                    1
-                )
-                ->where(
-                    'status',
-                    'Active'
-                )
-                ->orderBy(
-                    'featured_order',
-                    'asc'
-                )
-                ->take(8)
-                ->get();
+                $featuredAds = AdsPost::where('is_featured', 1)
+    ->where('status', 'active')
+    // ── SIRF WAHI ADS JINKA SLOT ABHI EXPIRE NAHI HUA ──
+    ->whereExists(function ($query) {
+        $query->select(DB::raw(1))
+            ->from('ad_slots')
+            ->whereColumn('ad_slots.ad_id', 'ads.id')
+            ->where('ad_slots.end_time', '>=', now());
+    })
+    // ── LATEST WALA SABSE PEHLE ──
+    ->latest('id')
+    ->take(8)
+    ->get();
 
              $allAds = AdsPost::where('status', 'active')->get();
 $cityCounts = [];
@@ -312,7 +311,26 @@ $scheduledAds = AdsPost::where('user_id', $userId)
 $activeAdsView =AdsPost::where('user_id', $userId)
     ->where('status', 'active')->latest()->take(1)
     ->get();
+// ── SLOT INFO ATTACH (Published Ads section ke liye) ──
+foreach ($activeAdsView as $adItem) {
+    $slot = $this->getSlotSummary($adItem->id);
+    $adItem->activeSlot = $slot;
 
+    if (!$slot) {
+        $adItem->ad_status = 'free';
+    } else {
+        $start = Carbon::parse($slot->start_time);
+        $end   = Carbon::parse($slot->end_time);
+
+        if (now()->lt($start)) {
+            $adItem->ad_status = 'scheduled';
+        } elseif (now()->between($start, $end)) {
+            $adItem->ad_status = 'active';
+        } else {
+            $adItem->ad_status = 'expired';
+        }
+    }
+}
 
     return view('dashboard', compact(
         'plans',
@@ -1734,17 +1752,63 @@ if($date == $today){
 }
 
 
+/*
+==============================================================
+SLOT SUMMARY HELPER
+--------------------------------------------------------------
+promoteSubmit() ab ek ad_slots row PER DAY banata hai (duration
+ke hisaab se), aur extension par purani rows ko delete nahi
+karta, sirf naye din ki rows APPEND karta hai. Isliye kahin bhi
+single row (->first() ya orderByDesc()->first()) uthane se
+sirf EK din ka hi start/end milta tha — poori promotion ka
+asli end date nahi.
+
+MIN(start_time) = promotion ka pehla din  (asli start, kabhi
+                   badalta nahi — chahe kitni baar extend ho)
+MAX(end_time)   = promotion ka aakhri din (asli end, extend
+                   karne par aage badhta hai)
+COUNT(*)        = ab tak jitne din ki rows hain — yehi asli
+                   "total duration" hai. Fresh promotion ho
+                   ya kitni bhi baar extend ho chuka ho, yeh
+                   value hamesha khud-ba-khud sahi rehta hai,
+                   kisi manual tracking ki zaroorat nahi.
+==============================================================
+*/
+private function getSlotSummary($adId)
+{
+    $summary = DB::table('ad_slots')
+        ->where('ad_id', $adId)
+        ->selectRaw('
+            MIN(start_time) as start_time,
+            MAX(end_time)   as end_time,
+            MAX(slot_time)  as slot_time,
+            MAX(slot_date)  as slot_date,
+            COUNT(*)        as duration,
+            MAX(boost)      as boost
+        ')
+        ->first();
+
+    if (!$summary || !$summary->start_time) {
+        return null;
+    }
+
+    return $summary;
+}
+
 public function editAds($pck)
 {
     $ad = AdsPost::where('pck', $pck)->firstOrFail();
 
-    $slot = DB::table('ad_slots')
-        ->where('ad_id', $ad->id)
-        ->first();
+    // Purana: ->first() sirf ek (kabhi bhi kisi bhi din ka) row deta tha.
+    // Naya: poori promotion ka sahi start/end aggregate karke lo.
+    $slot = $this->getSlotSummary($ad->id);
 
-    $ad->social_links = $ad->social_links ?? [];
-    $ad->slot_time = $slot->slot_time ?? null;
-    $ad->slot_date = $slot->slot_date ?? now()->format('Y-m-d');
+    $ad->social_links   = $ad->social_links ?? [];
+    $ad->slot_time      = $slot->slot_time  ?? null;
+    $ad->slot_date       = $slot->slot_date  ?? now()->format('Y-m-d');
+    $ad->slot_start_time = $slot->start_time ?? null;
+    $ad->slot_end_time   = $slot->end_time   ?? null;
+    $ad->slot_duration   = $slot->duration   ?? null;
 
     $plans = Subscription::where('status',1)->orderBy('amount','asc')->get();
     $keywords = Keyword::where('status',1)->get();
@@ -2916,6 +2980,43 @@ public function walletBalance()
 }
 
 // ------------------------------------------------------------------
+// ACTIVE PROMOTION INFO — promote page isse check karta hai ki
+// is ad ka koi plan already chal raha hai (abhi expire nahi hua).
+// Isse frontend:
+//   1) us plan ko pre-select/highlight kar sake
+//   2) dates jo already run ho rahi hain (start..end) lock kar
+//      sake, aur end ke turant baad wala pehla din auto-select
+//      kar sake — extension yahin se shuru hota hai
+// ------------------------------------------------------------------
+public function activePromotion($pck)
+{
+    $ad = AdsPost::where('pck', $pck)
+        ->where('user_id', Auth::id())
+        ->firstOrFail();
+
+    $summary = $this->getSlotSummary($ad->id);
+
+    // Koi slot nahi hai, ya jo bhi tha wo already expire ho chuka —
+    // is case mein koi lock nahi, user fresh promote kar sakta hai.
+    if (!$summary || now()->greaterThan(\Carbon\Carbon::parse($summary->end_time))) {
+        return response()->json([
+            'status' => true,
+            'active' => false,
+        ]);
+    }
+
+    return response()->json([
+        'status'     => true,
+        'active'     => true,
+        'plan_id'    => (int) $ad->subscription_id,
+        'duration'   => (int) $summary->duration,
+        'start_time' => $summary->start_time,
+        'end_time'   => $summary->end_time,
+        'slot_time'  => $summary->slot_time,
+    ]);
+}
+
+// ------------------------------------------------------------------
 // PROMOTE SUBMIT — deducts credits & saves/updates the ad slot
 // ------------------------------------------------------------------
 public function promoteSubmit(Request $request)
@@ -2940,7 +3041,7 @@ public function promoteSubmit(Request $request)
 
         $keyword = \App\Models\Admin\Keyword::findOrFail($request->plan_id);
         $credits  = (int) $request->credits;
-        $duration = (int) $request->duration_days;   // e.g. 1, 2, 3, 7
+        $duration = (int) $request->duration_days;   // e.g. 1, 2, 3, 7 — NEW days being added
         $boost    = (int) $request->boost;           // e.g. 1, 2, 3, 5
 
         $wallet = UserWallet::where('user_id', Auth::id())->first();
@@ -2984,28 +3085,62 @@ public function promoteSubmit(Request $request)
 
         /*
         ====================================================
-        BUILD START / END TIMES
-
-        Logic:
-          - start_time  = selected date + slot start hour
-          - end_time    = start_time + slot_hours  (first day end)
-                          THEN + (duration_days - 1) full days
-
-        Example: 6AM–9AM, 3 days
-          start = Day1 06:00
-          end   = Day1 09:00 + 2 days = Day3 09:00
-
-        Example: Full Day, 7 days
-          start = Day1 00:00
-          end   = Day1 24:00 + 6 days = Day7 24:00 (= Day8 00:00)
+        SAME PLAN ABHI BHI ACTIVE HAI? → EXTEND MODE
+        --------------------------------------------------
+        Agar is ad ka wahi plan (subscription_id) already
+        promote hai aur abhi expire nahi hua, to:
+          - naya "date" input IGNORE karo
+          - anchor = ("existing end_time" ka agla din) —
+            NAHI ki original start date. Isse extension
+            hamesha "jahan tak already chal raha hai"
+            wahan se aage judta hai, "shuru se" nahi
+          - "duration" ab total din nahi, balki "kitne
+            NAYE din add karne hain" hai — koi minimum
+            check nahi lagta, kyunki purane din kabhi
+            touch hi nahi hote (delete nahi hote)
         ====================================================
         */
-        $start = Carbon::parse($request->date . ' ' . $slotInfo['start']);
-        $end   = (clone $start)
-                    ->addHours($slotInfo['hours'])          // complete the first slot
-                    ->addDays($duration - 1);               // extend for remaining days
+        $existing = $this->getSlotSummary($ad->id);
 
-        if (now()->greaterThan($end)) {
+        $isExtendingSamePlan = $existing
+            && now()->lessThan(Carbon::parse($existing->end_time))
+            && (int) $ad->subscription_id === (int) $keyword->id;
+
+        if ($isExtendingSamePlan) {
+
+            // Extend hamesha "abhi jahan tak chal raha hai" ke turant
+            // baad wale din se shuru hota hai — original start date se nahi.
+            $anchorDate = Carbon::parse($existing->end_time)->addDay()->toDateString();
+
+        } else {
+            $anchorDate = $request->date;
+        }
+
+        /*
+        ====================================================
+        BUILD START / END TIMES (anchor date se)
+
+        Fresh promotion example: 6AM–9AM, 3 days, anchor = 1 Aug
+          start = 1 Aug 06:00
+          end   = 1 Aug 09:00 + 2 days = 3 Aug 09:00
+
+        Extend example: ad already active 1 Aug se 2 Aug tak
+        (2 din), ab 2 aur din add kar rahe ho:
+          anchor = 3 Aug (existing end + 1 din — "aaj" nahi,
+                   "original start" bhi nahi)
+          naye rows: 3 Aug, 4 Aug
+          overall end (getSlotSummary se) = 4 Aug ka end time  ✔
+        ====================================================
+        */
+        $start = Carbon::parse($anchorDate . ' ' . $slotInfo['start']);
+        $end   = (clone $start)
+                    ->addHours($slotInfo['hours'])          // complete the first new slot
+                    ->addDays($duration - 1);               // extend across the remaining new days
+
+        // Fresh (non-extend) promotion ke liye hi "already passed" check —
+        // extend case mein anchor hamesha future (existing end + 1) hota hai,
+        // isliye yeh check uss par lagana zaroori nahi.
+        if (!$isExtendingSamePlan && now()->greaterThan($end)) {
             return response()->json([
                 'status'  => false,
                 'message' => 'The selected slot has already passed.',
@@ -3014,41 +3149,48 @@ public function promoteSubmit(Request $request)
 
         /*
         ====================================================
-        DELETE OLD SLOT → INSERT NEW
+        FRESH PROMOTION → purani (expired/different-plan) rows
+        delete karke naya set banao.
+
+        EXTEND (same plan, abhi bhi active) → PURANI ROWS KO
+        BILKUL HAATH MAT LAGAO. Sirf naye din ki rows APPEND
+        karo. Isse:
+          - sirf isi ad ki current-running rows change hoti
+            hain, koi doosri purani promotion touch nahi hoti
+          - end date hamesha (last row ka end_time) = sahi
+            reflect karti hai, kyunki naye din purane ke
+            turant baad hi jud rahe hain
         ====================================================
         */
-        /*
-====================================================
-DELETE OLD SLOTS → INSERT NEW (one row per day)
-====================================================
-*/
-DB::table('ad_slots')->where('ad_id', $ad->id)->delete();
+        if (!$isExtendingSamePlan) {
+            DB::table('ad_slots')->where('ad_id', $ad->id)->delete();
+        }
 
-$slotsToInsert = [];
+        $slotsToInsert = [];
 
-for ($day = 0; $day < $duration; $day++) {
+        for ($day = 0; $day < $duration; $day++) {
 
-    // Har din ke liye alag date
-    $slotDate = Carbon::parse($request->date)->addDays($day)->toDateString();
+            // Har naye din ke liye alag date, anchor se aage badhte hue
+            $slotDate = Carbon::parse($anchorDate)->addDays($day)->toDateString();
 
-    // Us din ka start aur end
-    $start = Carbon::parse($slotDate . ' ' . $slotInfo['start']);
-    $end   = (clone $start)->addHours($slotInfo['hours']);
+            // Us din ka start aur end
+            $dayStart = Carbon::parse($slotDate . ' ' . $slotInfo['start']);
+            $dayEnd   = (clone $dayStart)->addHours($slotInfo['hours']);
 
-    $slotsToInsert[] = [
-        'ad_id'      => $ad->id,
-        'slot_date'  => $slotDate,
-        'slot_time'  => $request->slot_time,
-        'start_time' => $start,
-        'end_time'   => $end,
-        'duration'   => $duration,   // total duration (info ke liye)
-        'boost'      => $boost,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ];
-}
+            $slotsToInsert[] = [
+                'ad_id'      => $ad->id,
+                'slot_date'  => $slotDate,
+                'slot_time'  => $request->slot_time,
+                'start_time' => $dayStart,
+                'end_time'   => $dayEnd,
+                'duration'   => $duration,   // is batch mein kitne naye din — informational
+                'boost'      => $boost,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
 
-DB::table('ad_slots')->insert($slotsToInsert);
+        DB::table('ad_slots')->insert($slotsToInsert);
 
         $isFeatured = in_array($keyword->plan_key, ['premium', 'combo']) ? 1 : 0;
 
@@ -3073,10 +3215,19 @@ DB::table('ad_slots')->insert($slotsToInsert);
 
         DB::commit();
 
+        // Overall promotion start — original start date if extending,
+        // otherwise the newly-created start.
+        $overallStart = $isExtendingSamePlan
+            ? Carbon::parse($existing->start_time)
+            : $start;
+
         return response()->json([
             'status'         => true,
             'message'        => 'Ad promoted successfully',
             'wallet_balance' => $wallet->credits,
+            'promo_start'    => $overallStart->toDateTimeString(),
+            'promo_end'      => $end->toDateTimeString(),
+            'extended'       => $isExtendingSamePlan,
         ]);
 
     } catch (\Exception $e) {
@@ -3216,10 +3367,9 @@ public function adDetail($pck)
         ->where('user_id', $userId)
         ->firstOrFail();
 
-    $latestSlot = DB::table('ad_slots')
-        ->where('ad_id', $ad->id)
-        ->orderByDesc('start_time')
-        ->first();
+    // Purana orderByDesc()->first() sirf ek din ka row deta tha (galat end date).
+    // Naya: MIN/MAX aggregate se poori promotion ka sahi start/end.
+    $latestSlot = $this->getSlotSummary($ad->id);
 
     $ad->activeSlot = $latestSlot;
     $currentTime = now();
@@ -3289,13 +3439,10 @@ $freeAds      = collect();
     foreach ($ads as $ad) {
 
         /*
-        Get the LATEST slot for this ad
-        (most recent promotion attempt)
+        Poori promotion ka sahi start/end (MIN/MAX aggregate),
+        kyunki ab har din ka alag row hota hai ad_slots mein.
         */
-        $latestSlot = DB::table('ad_slots')
-    ->where('ad_id', $ad->id)
-    ->orderByDesc('start_time')
-    ->first();
+        $latestSlot = $this->getSlotSummary($ad->id);
 
 $ad->activeSlot = $latestSlot;
 

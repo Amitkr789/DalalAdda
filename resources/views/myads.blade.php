@@ -285,7 +285,7 @@ float: right !important;
     align-items: center;
     gap: 8px;
     padding: 7px 18px;
-    
+
     font-size: 11px;
     color: #6b7280;
     font-weight: 600;
@@ -299,6 +299,13 @@ float: right !important;
     padding: 2px 10px;
     font-size: 11px;
     font-weight: 700;
+}
+
+/* Active promotion → green theme instead of default pink */
+.slot-strip.slot-strip-active i { color: #059669; }
+.slot-strip.slot-strip-active .slot-pill {
+    background: #ecfdf5;
+    color: #059669;
 }
 
 /* Page header */
@@ -652,7 +659,7 @@ display:none;
     <div class="col-md-12 col-12 mb-4 main_back bg-light p-2 rounded">
         {{-- SLOT INFO STRIP (outside card, below it) --}}
         @if($slot)
-        <div class="slot-strip" style="border-radius:0 0 16px 16px;margin-top:-20px;padding-top:24px;">
+        <div class="slot-strip {{ $adStatus === 'active' ? 'slot-strip-active' : '' }}" style="border-radius:0 0 16px 16px;margin-top:-20px;padding-top:24px;">
             <i class="fa-solid fa-clock"></i>
             <span>Slot:</span>
             <span class="slot-pill">{{ $slot->slot_time }}</span>
@@ -798,7 +805,7 @@ display:none;
 
         </div>{{-- /product-card --}}
 
-        
+
 
         {{-- AD ACTION BUTTONS --}}
         <div class="row">
@@ -835,7 +842,7 @@ display:none;
         <a href="/promote/{{$ad->pck}}"><div class="card_sus text-center">
            <span>
              <i class="bi bi-award-fill"></i><br>
-                <label>Promote</label>
+                <label>{{ $slot ? 'Re-promote' : 'Promote' }}</label>
             </span>
         </div>
     </a>
