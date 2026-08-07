@@ -567,7 +567,7 @@ display:none;
 <div class="container">
     <div class="page-header">
         <h2>My Ads</h2>
-        <a href="{{ url('/create-ads') }}" class="btn-post-new">
+        <a href="{{ url('dashboard/create-ads') }}" class="btn-post-new">
             <i class="fa-solid fa-plus"></i> Post New Ad
         </a>
     </div>
@@ -867,7 +867,7 @@ display:none;
             @endif
         </p>
         @if($filter === 'all')
-        <a href="{{ url('/post-ad') }}" class="btn-post-new mt-4" style="display:inline-flex;">
+        <a href="{{ url('/dashboard/create-ads') }}" class="btn-post-new mt-4" style="display:inline-flex;">
             <i class="fa-solid fa-plus"></i> Post Your First Ad
         </a>
         @endif
