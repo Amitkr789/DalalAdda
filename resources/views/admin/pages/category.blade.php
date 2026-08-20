@@ -46,7 +46,45 @@
     .panel-head h6{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:.95rem; margin:0; color:var(--ink); }
     .panel-head .note{ font-size:.75rem; color:var(--muted); }
     .panel-body{ padding:6px 20px 18px; }
+    .star-toggle-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--muted);
+    border-radius:999px;
+    padding:6px 13px;
+    font-size:.78rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+}
 
+.star-toggle-btn i{
+    font-size:.88rem;
+    transition:.15s;
+}
+
+.star-toggle-btn:hover{
+    border-color:#F5C451;
+    color:#B8860B;
+}
+
+.star-toggle-btn.is-featured{
+    background:#FFF7E0;
+    border-color:#F5C451;
+    color:#B8860B;
+}
+
+.star-toggle-btn.is-featured i{
+    color:#F5B301;
+}
+
+.star-toggle-btn:disabled{
+    opacity:.55;
+    cursor:not-allowed;
+}
     /* table */
     .cat-table{ width:100%; border-collapse:collapse; }
     .cat-table th{ text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; padding:14px 10px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
@@ -195,12 +233,16 @@
                     @forelse($categories as $item)
                     <tr>
                         <td>
-                            @if($item->featured_order)
-                                <span class="pos-pill active">Position {{ $item->featured_order }}</span>
-                            @else
-                                <span class="pos-pill">Not featured</span>
-                            @endif
-                        </td>
+    <button type="button"
+            class="star-toggle-btn {{ $item->is_featured ? 'is-featured' : '' }}"
+            data-id="{{ $item->id }}"
+            title="{{ $item->is_featured ? 'Featured — Position '.$item->featured_order.' (click to remove)' : 'Click to feature on homepage' }}">
+        <i class="{{ $item->is_featured ? 'fa-solid' : 'fa-regular' }} fa-star"></i>
+        @if($item->is_featured)
+            <span class="star-pos-text">#{{ $item->featured_order }}</span>
+        @endif
+    </button>
+</td>
                         <td class="ad-id">#{{ $item->id }}</td>
                         <td>
                             <div class="cat-icon-box" style="color:{{ $item->icon_color ?? '#4338ca' }}">
@@ -1036,6 +1078,44 @@ $("#saveOrderBtn").click(function () {
             }).then(() => location.reload());
         }
     });
+});
+// ══════════════════════════════════════════════
+//  STAR TOGGLE — feature / unfeature on click
+// ══════════════════════════════════════════════
+$(document).on('click', '.star-toggle-btn', function () {
+
+    const btn = $(this);
+    const id  = btn.data('id');
+
+    btn.prop('disabled', true);
+
+    $.ajax({
+        url: '/admin/categories/star/' + id,
+        type: 'POST',
+        // 'position' jaan-boojh kar nahi bheja — backend isse
+        // TOGGLE mode samajhta hai (auto next-slot / remove)
+        data: { _token: $('meta[name="csrf-token"]').attr('content') },
+        success: function (res) {
+
+            if (!res.status) {
+                Swal.fire('Limit reached', res.message || 'Cannot feature this category right now.', 'warning');
+                btn.prop('disabled', false);
+                return;
+            }
+
+            Swal.fire({
+                icon: 'success',
+                title: res.featured ? 'Added to homepage' : 'Removed from homepage',
+                timer: 1200,
+                showConfirmButton: false
+            }).then(() => location.reload());
+        },
+        error: function () {
+            Swal.fire('Error', 'Something went wrong, please try again.', 'error');
+            btn.prop('disabled', false);
+        }
+    });
+
 });
 </script>
 @endsection

@@ -32,10 +32,13 @@
     height:100%;
 }
 
+
 .search-boxnor{
     width:100%;
     max-width:550px;
     position:relative;
+    display:flex;
+    align-items:center;
 }
 
 .search-boxnor input{
@@ -44,6 +47,7 @@
     border-radius:50px;
     border:1px solid #eee;
     padding-left:55px;
+    padding-right:112px; /* advance button ki jagah */
     font-size:15px;
     background:#fafafa;
 }
@@ -53,13 +57,57 @@
     border-color:#ff2e88;
 }
 
-.search-boxnor i{
+.search-icon-btn{
     position:absolute;
     left:22px;
-    top:18px;
+    top:50%;
+    transform:translateY(-50%);
     color:#999;
+    cursor:pointer;
+    z-index:2;
 }
 
+.search-icon-btn:hover{
+    color:#ff2e88;
+}
+
+.advance-search-btn{
+    position:absolute;
+    right:6px;
+    top:50%;
+    transform:translateY(-50%);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:#fff0f7;
+    color:#ff2e88;
+    border:none;
+    border-radius:50px;
+    padding:9px 16px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+    z-index:2;
+}
+
+.advance-search-btn:hover{
+    background:#ff2e88;
+    color:#fff;
+}
+
+@media(max-width:768px){
+    .search-boxnor input{
+        height:48px;
+        padding-right:50px;
+    }
+    .advance-search-btn span{
+        display:none;
+    }
+    .advance-search-btn{
+        padding:9px 12px;
+    }
+}
 
 
 /* ======================= */

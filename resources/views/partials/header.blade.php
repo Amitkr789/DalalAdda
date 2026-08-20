@@ -15,18 +15,33 @@
         </div>
 
         <!-- SEARCH -->
-        <div class="col-lg-7 d-none d-lg-block">
+        <!-- SEARCH -->
+<div class="col-lg-7 d-none d-lg-block">
 
-            <div class="search-boxnor">
+    <form action="{{ url('/search') }}" method="GET" class="search-boxnor">
 
-                <i class="fa-solid fa-magnifying-glass"></i>
+        <i class="fa-solid fa-magnifying-glass search-icon-btn"
+           onclick="this.closest('form').submit()"></i>
 
-                <input type="text"
-                       placeholder="Search profiles, city, category..." data-bs-toggle="modal" data-bs-target="#searchModal" readonly>
+        <input type="text"
+               name="q"
+               value="{{ request('q') }}"
+               placeholder="Search profiles, city, category..."
+               autocomplete="off">
 
-            </div>
+        <!-- ADVANCE SEARCH — ab modal SIRF isse khulega -->
+        <button type="button"
+                class="advance-search-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+                title="Advance Search">
+            <i class="fa-solid fa-sliders"></i>
+            <span class="d-none d-xl-inline">Advance</span>
+        </button>
 
-        </div>
+    </form>
+
+</div>
 
         <!-- RIGHT -->
         <div class="col-lg-3 col-8">
@@ -123,16 +138,29 @@
 </div>
 
 <!-- MOBILE SEARCH -->
+<!-- MOBILE SEARCH -->
 <div class="container mt-3 d-lg-none">
 
-    <div class="search-boxnor">
+    <form action="{{ url('/search') }}" method="GET" class="search-boxnor">
 
-        <i class="fa-solid fa-magnifying-glass"></i>
+        <i class="fa-solid fa-magnifying-glass search-icon-btn"
+           onclick="this.closest('form').submit()"></i>
 
         <input type="text"
-               placeholder="Search here..." data-bs-toggle="modal" data-bs-target="#searchModal" readonly>
+               name="q"
+               value="{{ request('q') }}"
+               placeholder="Search here..."
+               autocomplete="off">
 
-    </div>
+        <button type="button"
+                class="advance-search-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+                title="Advance Search">
+            <i class="fa-solid fa-sliders"></i>
+        </button>
+
+    </form>
 
 </div>
 <style>
@@ -234,6 +262,8 @@ PROFILE BUTTON FIX
     width:100%;
     max-width:550px;
     position:relative;
+    display:flex;
+    align-items:center;
 }
 
 .search-boxnor input{
@@ -242,6 +272,7 @@ PROFILE BUTTON FIX
     border-radius:50px;
     border:1px solid #eee;
     padding-left:55px;
+    padding-right:112px; /* advance button ki jagah */
     font-size:15px;
     background:#fafafa;
 }
@@ -251,13 +282,57 @@ PROFILE BUTTON FIX
     border-color:#ff2e88;
 }
 
-.search-boxnor i{
+.search-icon-btn{
     position:absolute;
     left:22px;
-    top:18px;
+    top:50%;
+    transform:translateY(-50%);
     color:#999;
+    cursor:pointer;
+    z-index:2;
 }
 
+.search-icon-btn:hover{
+    color:#ff2e88;
+}
+
+.advance-search-btn{
+    position:absolute;
+    right:6px;
+    top:50%;
+    transform:translateY(-50%);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:#fff0f7;
+    color:#ff2e88;
+    border:none;
+    border-radius:50px;
+    padding:9px 16px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+    z-index:2;
+}
+
+.advance-search-btn:hover{
+    background:#ff2e88;
+    color:#fff;
+}
+
+@media(max-width:768px){
+    .search-boxnor input{
+        height:48px;
+        padding-right:50px;
+    }
+    .advance-search-btn span{
+        display:none;
+    }
+    .advance-search-btn{
+        padding:9px 12px;
+    }
+}
 
 
 /* ======================= */
@@ -425,19 +500,19 @@ PROFILE BUTTON FIX
 
 }</style>
 
-<!-- Need to set head section 
+<!-- Need to set head section
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-serif="X-UA-Compatible" content="IE=edge">
 
     <title>DalalAdda | Free Classified Ads - Buy, Sell & Services</title>
-    
+
     <meta name="description" content="Post free classified ads on DalalAdda. Buy, sell, Services, or rent properties, cars, mobiles, electronics, furniture, and find jobs or local services near you instantly.">
-    
+
     <meta name="keywords" content="dalaladda, free classified ads, buy sell online, post free ads, property for rent, used cars sale, second hand mobiles, local services, job vacancies, online marketplace india">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    
+
     <link rel="canonical" href="https://dalaladda.com/">
 
     <meta property="og:type" content="website">
@@ -459,3 +534,4 @@ PROFILE BUTTON FIX
     <link rel="icon" type="image/png" href="https://dalaladda.com/favicon.png">
 </head>
 -->
+

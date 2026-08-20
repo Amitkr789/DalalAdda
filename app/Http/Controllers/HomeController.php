@@ -985,6 +985,235 @@ public function addWatermark($imageName)
     return true;
 }
 // SEARCH
+// ======================================================
+// UNIVERSAL SEARCH — top search bar ke liye (free text)
+// Advance filter (search()) ko bilkul touch nahi kiya.
+// Ad rotation logic hubahu same hai, sirf filter alag hai,
+// isliye rotation ka cache-key bhi alag rakha hai
+// (ad_rotation_search_*) taaki advance-search ke rotation
+// se mix na ho.
+// ======================================================
+public function universalSearch(Request $request)
+{
+    $currentTime = now();
+    $query = trim((string) $request->get('q', ''));
+
+    /*
+    =====================================
+    TEXT FILTER
+    — title, description, keyword, category,
+      subcategory, location — sabme dhundo
+    =====================================
+    */
+    $applyFilters = function ($queryBuilder) use ($query) {
+
+        if ($query === '') return $queryBuilder;
+
+        $like         = '%' . $query . '%';
+        $locationTerm = '%' . strtolower($query) . '%';
+
+        return $queryBuilder->where(function ($sub) use ($like, $locationTerm) {
+            $sub->where('ads.title', 'like', $like)
+                ->orWhere('ads.description', 'like', $like)
+                ->orWhere('ads.keyword', 'like', $like)
+                ->orWhereRaw(
+                    "JSON_SEARCH(LOWER(ads.locations), 'one', ?) IS NOT NULL",
+                    [$locationTerm]
+                )
+                ->orWhereHas('category', function ($c) use ($like) {
+                    $c->where('name', 'like', $like);
+                })
+                ->orWhereHas('subcategory', function ($c) use ($like) {
+                    $c->where('name', 'like', $like);
+                });
+        });
+    };
+
+    /*
+    =====================================
+    ACTIVE SLOT SCOPE — search() jaisa hi
+    =====================================
+    */
+    $activeSlotScope = function ($queryBuilder) use ($currentTime) {
+        $queryBuilder
+            ->join('ad_slots', 'ads.id', '=', 'ad_slots.ad_id')
+            ->where('ad_slots.start_time', '<=', $currentTime)
+            ->where('ad_slots.end_time',   '>=', $currentTime);
+    };
+
+    /*
+    =====================================
+    BOOST ROTATION ENGINE — search() se hubahu COPY,
+    logic bilkul chhua nahi
+    =====================================
+    */
+    $applyRotation = function ($ads, $groupKey) {
+
+        if ($ads->isEmpty()) return collect();
+
+        $pool = [];
+        foreach ($ads as $ad) {
+            $boost = max(1, min((int)($ad->slot_boost ?? 1), 20));
+            for ($i = 0; $i < $boost; $i++) {
+                $pool[] = $ad->id;
+            }
+        }
+
+        $poolSize = count($pool);
+        $cacheKey = 'ad_rotation_search_' . $groupKey;
+
+        if (!Cache::has($cacheKey)) {
+            Cache::put($cacheKey, 0, now()->endOfDay());
+        }
+
+        $currentIndex = Cache::increment($cacheKey);
+
+        if ($currentIndex > $poolSize) {
+            Cache::put($cacheKey, 1, now()->endOfDay());
+            $currentIndex = 1;
+        }
+
+        $topAdId   = $pool[($currentIndex - 1) % $poolSize];
+        $topAd     = $ads->firstWhere('id', $topAdId);
+        $restOfAds = $ads->filter(fn($ad) => $ad->id !== $topAdId)->values();
+
+        return collect([$topAd])->merge($restOfAds);
+    };
+
+    /*
+    =====================================
+    1. TOP ADS
+    =====================================
+    */
+    $topAdsQuery = AdsPost::query()
+        ->with(['user', 'category', 'subcategory'])
+        ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved')
+        ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
+        ->where('keywords.plan_key', 'top');
+
+    $activeSlotScope($topAdsQuery);
+    $applyFilters($topAdsQuery);
+
+    $topAds = $applyRotation(
+        $topAdsQuery->select('ads.*', 'ad_slots.boost as slot_boost')
+            ->orderBy('ad_slots.boost', 'desc')
+            ->orderBy('ads.id', 'desc')
+            ->get(),
+        'top'
+    );
+
+    /*
+    =====================================
+    2. VVIP ADS
+    =====================================
+    */
+    $vvipAdsQuery = AdsPost::query()
+        ->with(['user', 'category', 'subcategory'])
+        ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved')
+        ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
+        ->where('keywords.plan_key', 'combo');
+
+    $activeSlotScope($vvipAdsQuery);
+    $applyFilters($vvipAdsQuery);
+
+    $vvipAds = $applyRotation(
+        $vvipAdsQuery->select('ads.*', 'ad_slots.boost as slot_boost')
+            ->orderBy('ad_slots.boost', 'desc')
+            ->orderBy('ads.id', 'desc')
+            ->get(),
+        'combo'
+    );
+
+    /*
+    =====================================
+    3. PREMIUM ADS
+    =====================================
+    */
+    $premiumAdsQuery = AdsPost::query()
+        ->with(['user', 'category', 'subcategory'])
+        ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved')
+        ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
+        ->where('keywords.plan_key', 'premium');
+
+    $activeSlotScope($premiumAdsQuery);
+    $applyFilters($premiumAdsQuery);
+
+    $premiumAds = $applyRotation(
+        $premiumAdsQuery->select('ads.*', 'ad_slots.boost as slot_boost')
+            ->orderBy('ad_slots.boost', 'desc')
+            ->orderBy('ads.id', 'desc')
+            ->get(),
+        'premium'
+    );
+
+    /*
+    =====================================
+    EXCLUDE PAID FROM FREE
+    =====================================
+    */
+    $excludeIds = collect()
+        ->merge($topAds->pluck('id'))
+        ->merge($vvipAds->pluck('id'))
+        ->merge($premiumAds->pluck('id'))
+        ->unique()
+        ->toArray();
+
+    /*
+    =====================================
+    4. FREE ADS
+    =====================================
+    */
+    $freeAdsQuery = AdsPost::query()
+        ->with(['user', 'category', 'subcategory'])
+        ->where('ads.status', 'active')
+        ->where('ads.approval_status', 'approved')
+        ->whereNotIn('ads.id', $excludeIds);
+
+    $applyFilters($freeAdsQuery);
+
+    $freeAds = $freeAdsQuery->latest('ads.id')->get();
+
+    /*
+    =====================================
+    FINAL MERGE + PAGINATION — search() jaisa hi
+    =====================================
+    */
+    $mergedAds = collect()
+        ->merge($topAds)
+        ->merge($vvipAds)
+        ->merge($premiumAds)
+        ->merge($freeAds);
+
+    $page    = request()->page ?? 1;
+    $perPage = 20;
+
+    $pagedData = $mergedAds->slice(($page - 1) * $perPage, $perPage)->values();
+
+    $ads = new LengthAwarePaginator(
+        $pagedData,
+        $mergedAds->count(),
+        $perPage,
+        $page,
+        [
+            'path'  => request()->url(),
+            'query' => request()->query(),
+        ]
+    );
+
+    $topSubcategories = SubCategory::with('category')
+        ->latest()
+        ->take(20)
+        ->get();
+
+    return view('filter', [
+        'ads'              => $ads,
+        'topSubcategories' => $topSubcategories,
+        'searchQuery'      => $query,   // blade me "Results for: xyz" dikhane ke liye
+    ]);
+}
 // SEARCH
 public function search(Request $request, $filters = null)
 {

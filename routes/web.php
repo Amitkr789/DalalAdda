@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OtpMail;
+use App\Http\Controllers\Admin\BackupController; // top pe use statement add karo
 use App\Http\Controllers\PaypalController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\UserController;
@@ -35,7 +36,7 @@ Route::get('/', [HomeController::class, 'home']);
 Route::get('/login', [AuthController::class, 'login'])
     ->name('login')
     ->middleware('guest');
-
+Route::get('/search', [HomeController::class, 'universalSearch'])->name('search.universal');
 Route::get('/register', [AuthController::class, 'register'])
     ->middleware('guest');
 Route::post('/register-user', [AuthController::class, 'regAction']);
@@ -427,11 +428,24 @@ Route::prefix('admin')
     Route::delete('/category-forms/{id}', [CategoryFormController::class, 'destroy']);
 });
 
+// ------------------------
 // ---------------------------------------------------------------- SYSTEM
 Route::prefix('admin')
 ->middleware(['admin', 'admin.permission:system'])
 ->group(function(){
     Route::post('/system/clear-cache/{type}', [SystemController::class, 'clearCacheStep']);
+
+    // ══════════════════════════════════════════
+    // BACKUP MANAGER — naya
+    // ══════════════════════════════════════════
+    Route::get('/backup',                 [BackupController::class, 'index'])->name('admin.backup.index');
+    Route::get('/backup/browse',          [BackupController::class, 'browse'])->name('admin.backup.browse');
+    Route::get('/backup/download-file',   [BackupController::class, 'downloadFile'])->name('admin.backup.downloadFile');
+    Route::post('/backup/download-zip',   [BackupController::class, 'downloadZip'])->name('admin.backup.downloadZip');
+    Route::post('/backup/create',         [BackupController::class, 'createBackup'])->name('admin.backup.create');
+    Route::get('/backup/list',            [BackupController::class, 'listBackups'])->name('admin.backup.list');
+    Route::get('/backup/download/{file}', [BackupController::class, 'downloadBackup'])->name('admin.backup.download');
+    Route::delete('/backup/delete/{file}',[BackupController::class, 'deleteBackup'])->name('admin.backup.delete');
 });
 
 // ROUTE

@@ -286,7 +286,16 @@ $can = fn($module) => $__admin && $__admin->hasAccess($module);
             <span class="pc-mtext">Clear Cache</span>
           </a>
         </li>
+        <li class="pc-item">
+          <a href="{{ url('/admin/backup') }}" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-refresh"></i></span>
+            <span class="pc-mtext">Backup</span>
+          </a>
+        </li>
         @endif
+        
+
+        
       </ul>
     </div>
   </div>
