@@ -54,7 +54,7 @@
 
 .search-boxnor input:focus{
     outline:none;
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 }
 
 .search-icon-btn{
@@ -68,7 +68,7 @@
 }
 
 .search-icon-btn:hover{
-    color:#ff2e88;
+    color:var(--maincolor);
 }
 
 .advance-search-btn{
@@ -80,7 +80,7 @@
     align-items:center;
     gap:6px;
     background:#fff0f7;
-    color:#ff2e88;
+    color:var(--maincolor);
     border:none;
     border-radius:50px;
     padding:9px 16px;
@@ -92,7 +92,7 @@
 }
 
 .advance-search-btn:hover{
-    background:#ff2e88;
+    background:var(--maincolor);
     color:#fff;
 }
 
@@ -137,7 +137,7 @@
 
 .category-item{
     min-width:max-content;
-    background:#fff5f9;
+    background:var(--pink-light);
     padding:12px 20px;
     border-radius:50px;
     font-size:14px;
@@ -148,14 +148,14 @@
 }
 
 .category-item:hover{
-    background:#ff2e88;
+    background:var(--maincolor);
     color:white !important;
 }
 
 /* ACTIVE CITY */
 
 .active-category{
-    background:#ff2e88 !important;
+    background:var(--maincolor) !important;
     color:white !important;
     box-shadow:0 5px 15px rgba(255,46,136,0.25);
 }
@@ -262,7 +262,7 @@ height:280px;
 }
 
 .price{
-    color:#ff2e88;
+    color:var(--maincolor);
     font-size:24px;
     font-weight:700;
 }
@@ -279,7 +279,7 @@ height:280px;
 
 .badge-premium{
     background:#fff0f7;
-    color:#ff2e88;
+    color:var(--maincolor);
     padding:8px 15px;
     border-radius:30px;
     font-size:13px;

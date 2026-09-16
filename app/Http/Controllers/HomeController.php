@@ -1598,6 +1598,8 @@ public function profileData()
             'telegram' => $user->telegram,
             'facebook' => $user->facebook,
             'website' => $user->website,
+            'hide_phone' => $user->hide_phone ?? 0,
+            'hide_whatsapp' => $user->hide_whatsapp ?? 0,
 
             'profile_photo' => $user->profile_photo,
 
@@ -1670,6 +1672,8 @@ public function updateProfile(Request $request)
 
         'profile_photo' =>
             $photo,
+        'hide_phone' => $request->hide_phone ?? 0,
+        'hide_whatsapp' => $request->hide_whatsapp ?? 0,
 
     ]);
 
@@ -3173,8 +3177,14 @@ public function PromoteAds($pck)
     $ad = AdsPost::where('pck', $pck)
         ->where('user_id', Auth::id())
         ->firstOrFail();
+    $baseSub = \App\Models\subscription::where('status', 1)
+        ->orderBy('amount', 'asc')
+        ->first();
 
-    return view('promote', compact('ad'));
+    $creditRate = ($baseSub && $baseSub->credits > 0)
+        ? round($baseSub->amount / $baseSub->credits, 4)
+        : 0;
+    return view('promote', compact('ad', 'creditRate'));
 }
 
 // ------------------------------------------------------------------

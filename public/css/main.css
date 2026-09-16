@@ -1,10 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
-:root{
-	--maincolor: #ff2e88;
+/* :root{
+	--maincolor: var(--maincolor);
 	--headfont:'Playfair Display', serif;
 	--parafont:'Montserrat', sans-serif;
-}
+} */
 *{
 	margin: 0;
 	padding: 0;
@@ -33,7 +33,7 @@ PREMIUM CARD STYLE
         linear-gradient(#fff,#fff) padding-box,
         linear-gradient(
             135deg,
-            #ff2e88,
+            var(--maincolor),
             #ff66b2,
             #ffd1e6
         ) border-box;
@@ -111,7 +111,7 @@ PREMIUM CARD STYLE
     background:
         linear-gradient(
             135deg,
-            #ff2e88,
+            var(--maincolor),
             #ff66b2
         );
 
@@ -429,10 +429,10 @@ background: linear-gradient(90deg,rgba(255, 87, 179, 0.1) 48%, rgba(255, 0, 123,
     border-radius:18px;
 
     background:
-        linear-gradient(to right,#ff2e88,#2196f3) top,
+        linear-gradient(to right,var(--maincolor),#2196f3) top,
         linear-gradient(to bottom,#2196f3,#2196f3) left,
         linear-gradient(to bottom,#ffee00,#ffee00) right,
-        linear-gradient(to right,#ff2e88,#ff2e88) bottom;
+        linear-gradient(to right,var(--maincolor),var(--maincolor)) bottom;
 
     background-size:
         100% 3px,
@@ -457,7 +457,7 @@ background: linear-gradient(90deg,rgba(255, 87, 179, 0.1) 48%, rgba(255, 0, 123,
 /* Button */
 .btn-connect {
   background: white;
-  color: #ff2e88;
+  color: var(--maincolor);
   border: none;
   padding: 10px 22px;
   border-radius: 30px;
@@ -468,7 +468,7 @@ background: linear-gradient(90deg,rgba(255, 87, 179, 0.1) 48%, rgba(255, 0, 123,
 
 .btn-connect:hover {
   background: #ffe6f0;
-  box-shadow: 0 0 15px #ff2e88;
+  box-shadow: 0 0 15px var(--maincolor);
 }
 
 /* Icons spacing */
@@ -482,7 +482,7 @@ background: linear-gradient(90deg,rgba(255, 87, 179, 0.1) 48%, rgba(255, 0, 123,
 }
 .viewall{
 	 background: #ffe6f0;
-  color: #ff2e88;
+  color: var(--maincolor);
   border: none;
   padding: 10px 22px;
   border-radius: 30px;
@@ -527,7 +527,7 @@ a:hover{
 }
 .best_button{
 	 background: #ffe6f0;
-  color: #ff2e88;
+  color: var(--maincolor);
   border: none;
   padding: 10px 22px;
   border-radius: 30px;
@@ -542,7 +542,7 @@ a:hover{
 
 /* BUTTON */
 .btn-pink {
-  background: linear-gradient(45deg, #ff2e88, #ff66b2);
+  background: linear-gradient(45deg, var(--maincolor), #ff66b2);
   color: white;
   border-radius: 50px;
   border: none;
@@ -550,7 +550,7 @@ a:hover{
 }
 
 .btn-pink:hover {
-  box-shadow: 0 0 15px #ff2e88;
+  box-shadow: 0 0 15px var(--maincolor);
   transform: scale(1.05);
 }
 
@@ -603,7 +603,7 @@ a:hover{
 
 .post-btn{
     border:none;
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
     color:white;
     padding:12px 25px;
     border-radius:50px;
@@ -664,14 +664,14 @@ a:hover{
 }
 
 .social-icons a:hover{
-    background:#ff2e88;
+    background:var(--maincolor);
 }
 .profile-btn img{
     width:45px;
     height:45px;
     border-radius:50%;
     object-fit:cover;
-    border:3px solid #ff2e88;
+    border:3px solid var(--maincolor);
 }
 .popular-cities-section{
 
@@ -761,7 +761,7 @@ a:hover{
 
 .search-header{
     padding:40px 30px 10px;
-    background:linear-gradient(135deg,#ff2e88,#ff5ca8);
+    background:linear-gradient(135deg,var(--maincolor),#ff5ca8);
 }
 
 .search-title{
@@ -825,7 +825,7 @@ a:hover{
     height:60px;
     border:none;
     border-radius:18px;
-    background:linear-gradient(135deg,#ff2e88,#ff5ca8);
+    background:linear-gradient(135deg,var(--maincolor),#ff5ca8);
     color:#fff;
     font-size:17px;
     font-weight:700;
@@ -878,9 +878,9 @@ a:hover{
 /* HOVER */
 .small_bedges:hover{
 
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 
-    color:#ff2e88;
+    color:var(--maincolor);
 
     transform:translateY(-2px);
 
@@ -889,9 +889,9 @@ a:hover{
 /* ACTIVE */
 .btn-check:checked + .small_bedges{
 
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
 
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 
     color:#fff;
 
@@ -938,7 +938,7 @@ a:hover{
     position: absolute;
     top: 10px;
     right: 10px;
-    background: #ff2e88;
+    background: var(--maincolor);
     color: #fff;
     font-size: 12px;
     padding: 5px 10px;
@@ -1158,7 +1158,7 @@ overflow: hidden !important;
 }
 
 .price{
-    color:#ff2e88;
+    color:var(--maincolor);
     font-size:24px;
     font-weight:700;
 }
@@ -1174,7 +1174,7 @@ overflow: hidden !important;
 }
 .badge-premium{
     background:#fff0f7;
-    color:#ff2e88;
+    color:var(--maincolor);
     padding:8px 15px;
     border-radius:30px;
     font-size:10px !important;
@@ -1188,7 +1188,7 @@ overflow: hidden !important;
     border:1px solid rgba(224, 224, 224, 1.0); !important;
 }
 .premium-border{
-    border: 1px solid #ff2e88 !important;
+    border: 1px solid var(--maincolor) !important;
 }
 .product-img,
 .carousel,
@@ -1298,9 +1298,9 @@ overflow: hidden !important;
 
     height:28px;
 
-    background:#fff2f8;
+    background:var(--brand-accent);
 
-    color:#d63384;
+    color:white;
 
     border-radius:20px;
 

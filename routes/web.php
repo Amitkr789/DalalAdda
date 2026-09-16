@@ -30,9 +30,13 @@ use App\Http\Controllers\BlogPublicController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\MobileVerificationController;
-
+use App\Http\Controllers\Admin\PaymentGatewayController;
+use App\Http\Controllers\RazorpayController;
+use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\PaymentOrderController;
 
 Route::get('/', [HomeController::class, 'home']);
+
 Route::get('/login', [AuthController::class, 'login'])
     ->name('login')
     ->middleware('guest');
@@ -54,8 +58,8 @@ Route::post('/forgot-password-send-otp', [AuthController::class, 'forgotPassword
 Route::post('/verify-forgot-otp', [AuthController::class, 'verifyForgotOtp']);
 
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
-Route::post('/paypal/create', [PaypalController::class, 'createPayment']);
-Route::post('/paypal/capture', [PaypalController::class, 'capturePayment']);
+// Route::post('/paypal/create', [PaypalController::class, 'createPayment']);
+// Route::post('/paypal/capture', [PaypalController::class, 'capturePayment']);
 Route::post('/submit-ad',[HomeController::class,'store']);
 Route::get('/my-ads', [HomeController::class, 'myAds']);
 Route::get('/singleAds', [HomeController::class, 'singleAds']);
@@ -239,10 +243,10 @@ Route::prefix('admin')
 
 });
 
-Route::get(
-    '/make-payment/{amount}',
-    [PaymentController::class,'makePayment']
-)->middleware('auth');
+// Route::get(
+//     '/make-payment/{amount}',
+//     [PaymentController::class,'makePayment']
+// )->middleware('auth');
 
 // ---------------------------------------------------------------- CMS
 Route::prefix('admin')
@@ -438,6 +442,38 @@ Route::prefix('admin')
     // ══════════════════════════════════════════
     // BACKUP MANAGER — naya
     // ══════════════════════════════════════════
+
+
+    Route::get('/payment-orders', [PaymentOrderController::class,'index']);
+    Route::post('/payment-orders/approve/{id}', [PaymentOrderController::class,'approve']);
+    Route::post('/payment-orders/reject/{id}', [PaymentOrderController::class,'reject']);
+
+
+
+    // purana manual-only page — chahe to rakho ya sidebar se hata do
+    Route::get('/payments', [PaymentController::class,'index']);
+    Route::post('/payments/store', [PaymentController::class,'store']);
+    Route::post('/payments/update/{id}', [PaymentController::class,'update']);
+    Route::delete('/payments/delete/{id}', [PaymentController::class,'delete']);
+         Route::get('/site-settings', [SiteSettingController::class, 'edit'])
+            ->name('admin.site-settings.edit');
+
+        Route::post('/site-settings', [SiteSettingController::class, 'update'])
+            ->name('admin.site-settings.update');
+
+        Route::post('/site-settings/restore/{history}', [SiteSettingController::class, 'restore'])
+            ->name('admin.site-settings.restore');
+
+        Route::post('/site-settings/reset-defaults', [SiteSettingController::class, 'resetDefaults'])
+            ->name('admin.site-settings.reset');
+
+        Route::delete('/site-settings/history/{history}', [SiteSettingController::class, 'destroyHistory'])
+            ->name('admin.site-settings.history.destroy');
+    // ── NEW — unified payment gateway settings ──
+    Route::get('/payment-gateways', [PaymentGatewayController::class,'index']);
+    Route::post('/payment-gateways/status/{id}', [PaymentGatewayController::class,'toggleStatus']);
+    Route::post('/payment-gateways/update/{id}', [PaymentGatewayController::class,'updateConfig']);
+
     Route::get('/backup',                 [BackupController::class, 'index'])->name('admin.backup.index');
     Route::get('/backup/browse',          [BackupController::class, 'browse'])->name('admin.backup.browse');
     Route::get('/backup/download-file',   [BackupController::class, 'downloadFile'])->name('admin.backup.downloadFile');
@@ -632,6 +668,12 @@ Route::prefix('admin')
         Route::post('/blog-categories/store', [BlogCategoryController::class, 'store']);
         Route::post('/blog-categories/update/{id}', [BlogCategoryController::class, 'update']);
         Route::delete('/blog-categories/delete/{id}', [BlogCategoryController::class, 'delete']);
+
+        // ══════════════════════════════════════════
+    // SITE BRANDING & THEME — naya
+    // ══════════════════════════════════════════
+   // SITE BRANDING & THEME
+   
     });
 
 /* -----------------------------------------------------------------
@@ -653,3 +695,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/verify-phone/send-otp', [MobileVerificationController::class, 'sendOtp']);
     Route::post('/verify-phone/verify-otp', [MobileVerificationController::class, 'verifyOtp']);
 });
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/make-payment/{amount}/{planId?}', [HomeController::class, 'dummy']); // ↓ neeche wala use karo
+    Route::get('/make-payment/{amount}/{planId?}', [\App\Http\Controllers\PaymentController::class, 'makePayment']);
+    Route::post('/manual-payment/submit', [\App\Http\Controllers\PaymentController::class, 'manualSubmit']);
+
+    // Razorpay
+    Route::post('/razorpay/create-order', [RazorpayController::class, 'createOrder']);
+    Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment']);
+
+    // PayPal
+    Route::post('/paypal/create', [PaypalController::class, 'createPayment']);
+    Route::post('/paypal/capture', [PaypalController::class, 'capturePayment']);
+
+});
+
+

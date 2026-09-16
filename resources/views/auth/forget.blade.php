@@ -24,10 +24,11 @@
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+@include('partials.site-theme')
 <style>
 :root{
-    --primary:#ff2e88;
-    --primary-soft:#ff66b2;
+    --primary:var(--maincolor);
+    --primary-soft:var(--brand-accent);
     --primary-tint:rgba(255,46,136,.08);
     --ink:#2b2b2b;
     --muted:#8d8d95;
@@ -43,7 +44,7 @@ body{
     align-items:center;
     justify-content:center;
     padding:28px 20px;
-    background:radial-gradient(circle at 15% 10%, #fff2f8 0%, #f7f6fb 45%, #f4f4f8 100%);
+    background:var(--pink-gradient);
 }
 
 /* ===== CARD SHELL ===== */

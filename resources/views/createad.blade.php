@@ -13,12 +13,9 @@
 <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
 <link rel="icon" type="image/png" href="{{ asset('img/favicon.jpeg') }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+@include('partials.site-theme')
 <style>
 :root {
-    --pink: #ff2e88;
-    --pink-light: #fff0f7;
-    --pink-gradient: linear-gradient(45deg, #ff2e88, #ff66b2);
     --radius-card: 20px;
     --radius-input: 14px;
     --shadow-card: 0 8px 28px rgba(0,0,0,0.07);

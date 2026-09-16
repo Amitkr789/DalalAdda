@@ -12,12 +12,10 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+@include('partials.site-theme')
 
 <style>
 :root {
-    --pink: #ff2e88;
-    --pink-light: #fff0f7;
-    --pink-gradient: linear-gradient(45deg, #ff2e88, #ff66b2);
     --pink-shadow: rgba(255, 46, 136, 0.2);
     --text-dark: #111827;
     --text-muted: #6b7280;
@@ -33,6 +31,27 @@ body {
     background: #fafafa;
     color: var(--text-dark);
     min-height: 100vh;
+}
+/* ── RUPEE ESTIMATE ROW ── */
+.price-rupee-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: #fff8e1;
+    border: 1px solid #e6c200;
+    border-radius: 10px;
+}
+.price-rupee-row .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a6d00;
+}
+.price-rupee-row .val {
+    font-size: 17px;
+    font-weight: 800;
+    color: #b8860b;
 }
 
 /* ── NAVBAR ── */
@@ -617,6 +636,11 @@ body {
                     <span class="label">Total Credits</span>
                     <span class="val" id="sum-total">0</span>
                 </div>
+                <!-- NEW: RUPEE ESTIMATE -->
+<div class="price-rupee-row" id="rupeeRow" style="display:none;">
+    <span class="label"><i class="bi bi-currency-rupee"></i> Estimated Price</span>
+    <span class="val" id="sum-rupee">₹0</span>
+</div>
             </div>
 
             <button class="btn-promote" id="promoteBtn" disabled>
@@ -634,8 +658,15 @@ body {
 ===================================================== */
 
 const AD_PCK = "{{ $ad->pck }}";
-
+const CREDIT_RATE = {{ $creditRate }}; // ₹ per credit
 /* Session selection state */
+function toLocalISO(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
 const state = {
     planId:       null,
     planKey:      null,
@@ -796,7 +827,8 @@ function buildDates(planId) {
     for (let i = 0; i < daysToShow; i++) {
         const d = new Date(today);
         d.setDate(today.getDate() + i);
-        const iso   = d.toISOString().split('T')[0];
+        // const iso   = d.toISOString().split('T')[0];
+        const iso   = toLocalISO(d);
         const label = i === 0 ? 'Today' : days[d.getDay()];
 
         let isLocked = false;
@@ -1019,6 +1051,10 @@ const total = Math.ceil(
     $('#sum-boost').text(state.boost ? state.boost + '×' : '—');
     $('#sum-total').text(total + ' credits');
 
+     const rupeeAmount = (total * CREDIT_RATE).toFixed(2);
+    $('#sum-rupee').text('₹' + rupeeAmount);
+    $('#rupeeRow').show();
+
     $('#summaryEmpty').hide();
     $('#summaryRows').show();
 
@@ -1062,7 +1098,8 @@ $(document).ready(function () {
 
             /* Pre-select today on every plan EXCEPT the currently active one
                (buildDates already selected & locked its own dates) */
-            const today = new Date().toISOString().split('T')[0];
+            // const today = new Date().toISOString().split('T')[0];
+            const today = toLocalISO(new Date());
             r.plans.forEach(p => {
                 const isActivePlan = activePromo.active && Number(activePromo.plan_id) === Number(p.id);
                 if (!isActivePlan) {
@@ -1112,8 +1149,8 @@ $(document).ready(function () {
             // pick the pre-selected date (today, or the first free day after
             // the active promo's end date, as already marked by buildDates)
             const $preselected = $(`.date-pill.active[data-plan="${pid}"]`);
-            state.date = $preselected.data('date') || new Date().toISOString().split('T')[0];
-
+            // state.date = $preselected.data('date') || new Date().toISOString().split('T')[0];
+            state.date = $preselected.data('date') || toLocalISO(new Date());
             calcPrice();
         } else {
             state.planId = null;

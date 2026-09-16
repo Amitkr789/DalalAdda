@@ -25,7 +25,16 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 <link rel="icon" type="image/png" href="{{ asset('img/favicon.jpeg') }}">
 <link rel="stylesheet"
 href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+@include('partials.site-theme')
 <style>
+    :root{
+    --bg:#f4f2ee;
+    --card:#ffffff;
+    --text:#1d2226;
+    --muted:#666;
+    --border:#e0e0e0;
+}
+
     .btn_p{
         padding: 5px 10px 5px 10px !important;
         font-size: 13px;
@@ -64,20 +73,20 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     width:50px;
     height:50px;
     border-radius:50% !important;
-    border:2px solid #ff2e88 !important;
+    border:2px solid var(--maincolor) !important;
     padding:0 !important;
     overflow:hidden;
     background:#fff;
     align-items:center;
     justify-content:center;
     transition:0.3s;
-    box-shadow:0 4px 12px rgba(255,46,136,0.15);
+    box-shadow:var(--pink-shadow);
 }
 
 /* HOVER */
 .profile-btn:hover{
     transform:translateY(-2px);
-    box-shadow:0 8px 20px rgba(255,46,136,0.25);
+    box-shadow:var(--pink-shadow);
 }
 
 /* IMAGE */
@@ -94,7 +103,7 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     width:100%;
     height:100%;
     border-radius:50%;
-    background:linear-gradient(135deg,#ff4d8d,#ff7aa8);
+    background:var(--pink-gradient);
     color:#fff;
     font-weight:700;
     display:flex;
@@ -114,14 +123,14 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     color: #6b7280;
     font-weight: 600;
     flex-wrap: wrap;
-    background: #fff0f7;
+    background: var(--pink-light);
     border-radius: 16px 16px 0 0;
     margin-top: 20px;
 }
-.slot-strip i { color: #ff2e88; }
+.slot-strip i { color: var(--maincolor); }
 .slot-strip .slot-pill {
     background: #fff;
-    color: #ff2e88;
+    color: var(--maincolor);
     border-radius: 50px;
     padding: 2px 10px;
     font-size: 11px;
@@ -148,7 +157,7 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 
 .dropdown-item:hover{
     background:#fff0f7;
-    color:#ff2e88;
+    color:var(--maincolor);
     transform:translateX(4px);
 }
 body{
@@ -216,7 +225,7 @@ body{
 .logo{
     font-family:'Playfair Display', serif;
     font-size:28px;
-    color:#ff2e88;
+    color:var(--maincolor);
     font-weight:bold;
     position: relative;
     top: 5px;
@@ -246,18 +255,18 @@ body{
 .card-value{
     font-size:34px;
     font-weight:700;
-    color:#ff2e88;
+    color:var(--maincolor);
 }
 
 /* PREMIUM CARD */
 .premium-card{
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
     color:white;
 }
 
 /* BUTTON */
 .btn-pink{
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
     color:white;
     border:none;
     border-radius:50px;
@@ -280,7 +289,7 @@ body{
     height:100px;
     border-radius:50%;
     object-fit:cover;
-    border:4px solid #ff2e88;
+    border:4px solid var(--maincolor);
 }
 
 /* MOBILE */
@@ -316,17 +325,17 @@ body{
     transition:0.3s;
 }
 .small_bedges:hover{
-    border-color:#ff2e88;
-    color:#ff2e88;
+    border-color:var(--maincolor);
+    color:var(--maincolor);
 }
 .service-btn:hover{
-    border-color:#ff2e88;
-    color:#ff2e88;
+    border-color:var(--maincolor);
+    color:var(--maincolor);
 }
 
 .btn-check:checked + .service-btn{
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
-    border-color:#ff2e88;
+    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
+    border-color:var(--maincolor);
     color:#fff;
     box-shadow:0 5px 15px rgba(255,46,136,0.3);
 }
@@ -351,7 +360,7 @@ body{
 }
 
 .fancy-select:focus{
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
     box-shadow:none;
 }
 
@@ -372,7 +381,7 @@ body{
 
 /* TAG */
 .location-tag{
-    background:linear-gradient(45deg,#ff2e88,#ff66b2);
+    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
     color:#fff;
     padding:10px 18px;
     border-radius:50px;
@@ -426,7 +435,7 @@ body{
 
 .keyword-card:hover{
 
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 
     transform:translateY(-3px);
 
@@ -436,7 +445,7 @@ body{
 
 .keyword-card.active{
 
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 
     background:#fff0f7;
 
@@ -445,7 +454,7 @@ body{
 }
 
 .text-pink{
-    color:#ff2e88;
+    color:var(--maincolor);
 }
 #imageUploadWrapper img{
     width: 100px !important;
@@ -466,13 +475,13 @@ IMAGE UPLOAD SECTION
     height:140px;
     width:140px;
     border-radius:28px;
-    border:2px dashed #ff2e88;
+    border:2px dashed var(--maincolor);
     background:linear-gradient(
         135deg,
         rgba(255,46,136,0.08),
         rgba(255,46,136,0.15)
     );
-    color:#ff2e88;
+    color:var(--maincolor);
     font-size:16px;
     font-weight:700;
     transition:0.3s ease;
@@ -494,9 +503,9 @@ IMAGE UPLOAD SECTION
 
 #addImageBtn:hover{
     transform:translateY(-4px);
-    background:#ff2e88;
+    background:var(--maincolor);
     color:#fff;
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
     box-shadow:
         0 15px 35px rgba(255,46,136,0.25);
 }
@@ -558,7 +567,7 @@ IMAGE UPLOAD SECTION
     border:none;
     border-radius:50%;
     background:#fff;
-    color:#ff2e88;
+    color:var(--maincolor);
     font-size:16px;
     display:flex;
     align-items:center;
@@ -569,7 +578,7 @@ IMAGE UPLOAD SECTION
 }
 
 .remove-image-btn:hover{
-    background:#ff2e88;
+    background:var(--maincolor);
     color:#fff;
     transform:scale(1.08);
 }
@@ -596,7 +605,7 @@ IMAGE UPLOAD SECTION
     width:26px;
     height:26px;
     border-radius:50%;
-    background:#ff2e88;
+    background:var(--maincolor);
     color:#fff;
     display:flex;
     align-items:center;
@@ -757,10 +766,8 @@ display:none;
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg custom-navbar py-3">
   <div class="container">
+<a href="/"><img src="{{ $globalSiteSetting->logo_url ?? asset('img/logoss.png') }}" alt="{{ $globalSiteSetting->site_name }}" class="logo" style="width:160px;"></a>
 
-    <a class="navbar-brand logo" href="/">
-      <img src="img/logoss.png" style="width:160px;">
-    </a>
 
     <div class="dropdown ms-auto">
 
@@ -1362,16 +1369,6 @@ $isPremium = in_array(strtolower($ad->keyword), ['vvip','premium','top']);
 </div>
 <style>
 
-:root{
-    --primary:#ff4d8d;
-    --primary-dark:#e63e7b;
-    --bg:#f4f2ee;
-    --card:#ffffff;
-    --text:#1d2226;
-    --muted:#666;
-    --border:#e0e0e0;
-}
-
 /*
 ========================================
 MODAL
@@ -1691,6 +1688,7 @@ RESPONSIVE
                                            id="profileEmail"
                                            readonly>
                                     <p style="font-size: 10px;color: red;" class="mt-1">To change mail support</p>
+
                                 </div>
 
                                 <div class="mb-3">
@@ -1704,7 +1702,14 @@ RESPONSIVE
                                            id="profilePhone"
                                            name="phone" readonly>
                                            <p style="font-size: 10px;color: red;" class="mt-1">To change mail support</p>
-                                </div>
+                                <div class="form-check form-switch mt-2">
+        <input class="form-check-input" type="checkbox" role="switch" id="hidePhoneToggle">
+        <label class="form-check-label" for="hidePhoneToggle" style="font-size:13px;">
+            Hide phone number from public profile
+        </label>
+    </div>
+
+                                        </div>
 
                                 <div class="mb-0">
 
@@ -1717,7 +1722,13 @@ RESPONSIVE
                                            id="profileWhatsapp"
                                            name="whatsapp_number">
                                            <p style="font-size: 10px;color: red;" class="mt-1">To change mail support</p>
-                                </div>
+                                            <div class="form-check form-switch mt-2">
+        <input class="form-check-input" type="checkbox" role="switch" id="hideWhatsappToggle">
+        <label class="form-check-label" for="hideWhatsappToggle" style="font-size:13px;">
+            Hide WhatsApp number from public profile
+        </label>
+    </div>
+                                        </div>
 
                             </div>
                             <span class="btn btn-dark rounded-pill px-4"
@@ -2328,7 +2339,7 @@ RESPONSIVE
 
 .stats-box h3{
 
-    color:#ff2e88;
+    color:var(--maincolor);
     font-weight:700;
 
 }
@@ -2352,11 +2363,11 @@ RESPONSIVE
 
 .wallet-plan:hover{
     transform:translateY(-5px);
-    border-color:#ff2e88 !important;
+    border-color:var(--maincolor) !important;
 }
 
 .wallet-plan.active{
-    border:2px solid #ff2e88 !important;
+    border:2px solid var(--maincolor) !important;
     background:#fff0f7;
 }
 
@@ -2388,7 +2399,7 @@ RESPONSIVE
 }
 
 .stats-box h2{
-    color:#ff2e88;
+    color:var(--maincolor);
     font-weight:700;
 }
 .gallery-thumb{
@@ -2426,11 +2437,11 @@ RESPONSIVE
 }
 
 .upgrade-plan:hover{
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 }
 
 .upgrade-plan.active{
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
     background:#fff0f7;
 }
 
@@ -2441,11 +2452,11 @@ RESPONSIVE
 
 .swiper-button-next,
 .swiper-button-prev{
-    color:#ff2e88;
+    color:var(--maincolor);
 }
 
 .swiper-pagination-bullet-active{
-    background:#ff2e88 !important;
+    background:var(--maincolor) !important;
 }
 @media screen and (max-width: 720px)
 {
@@ -2507,6 +2518,8 @@ $(document).on('click', '.openProfileModal', function(){
                 $("#profileWhatsapp").val(
                     user.whatsapp_number ?? ''
                 );
+                $("#hidePhoneToggle").prop('checked', user.hide_phone == 1);
+$("#hideWhatsappToggle").prop('checked', user.hide_whatsapp == 1);
                 if(user.whatsapp_number && user.whatsapp_number.trim() !== ''){
                     $('#profileWhatsapp').prop('readonly', true);
                 }else{
@@ -2915,7 +2928,7 @@ $(document).on(
 
             text:'Select keyword plan',
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -2932,7 +2945,7 @@ $(document).on(
 
             text:'Select Slot',
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -2990,7 +3003,7 @@ $(document).on(
 
             text:'Ad Scheduled Successfully',
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -3005,7 +3018,7 @@ $(document).on(
 
             text:res.message,
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -3149,6 +3162,8 @@ $("#profileUpdateForm").submit(function(e){
     let formData =
         new FormData(this);
 
+
+
     /*
     ===========================
     PROFILE PHOTO
@@ -3166,6 +3181,8 @@ $("#profileUpdateForm").submit(function(e){
         );
 
     }
+    formData.append('hide_phone', $("#hidePhoneToggle").is(':checked') ? 1 : 0);
+formData.append('hide_whatsapp', $("#hideWhatsappToggle").is(':checked') ? 1 : 0);
 
     $.ajax({
 
@@ -3393,7 +3410,7 @@ $("#addImageBtn").click(function(){
 
             text:'You can upload only 5 images',
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -3420,7 +3437,7 @@ $("#hiddenImageInput").change(function(e){
 
             text:'Please remove some images first',
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -3582,31 +3599,21 @@ $(".wallet-plan").click(function(){
 
 $('.paymet_procced').on('click', function(){
 
-    var amount_ttransac =
-        $('#amount_ttransac').val();
+    var amount_ttransac = $('#amount_ttransac').val();
+    var productId = $('#productid').val();
 
-    if(
-        amount_ttransac == '' ||
-        amount_ttransac <= 0
-    ){
-
+    if(amount_ttransac == '' || amount_ttransac <= 0){
         Swal.fire({
-
             icon:'warning',
-
             title:'Enter Amount First'
-
         });
-
         return;
-
     }
 
-    // OPEN PAYMENT PAGE
-
+    // OPEN PAYMENT PAGE — plan id bhi bhej rahe hain taaki credits calculate ho sake
     window.location.href =
-        '/make-payment/' +
-        amount_ttransac;
+        '/make-payment/' + amount_ttransac +
+        (productId ? '/' + productId : '');
 
 });
 
@@ -3736,7 +3743,7 @@ $(".add-location-btn").click(function(){
 
     text:'Please select state and city',
 
-    confirmButtonColor:'#ff2e88'
+    confirmButtonColor:'var(--maincolor)'
 
 });
         return;
@@ -3768,7 +3775,7 @@ let location =
 
     text:'Location already added',
 
-    confirmButtonColor:'#ff2e88'
+    confirmButtonColor:'var(--maincolor)'
 
 });
         return;
@@ -4103,7 +4110,7 @@ formData.append(
 
             text:res.message,
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -4125,7 +4132,7 @@ formData.append(
 
             text:res.message,
 
-            confirmButtonColor:'#ff2e88'
+            confirmButtonColor:'var(--maincolor)'
 
         });
 
@@ -4174,7 +4181,7 @@ formData.append(
 
         text:errorMessage,
 
-        confirmButtonColor:'#ff2e88'
+        confirmButtonColor:'var(--maincolor)'
 
     });
 
@@ -4251,7 +4258,7 @@ function fetchAds(){
 
                                 </div>
 
-                                <small class=" d-block" style="color:#ff2e88;">
+                                <small class=" d-block" style="color:var(--maincolor);">
                                     ${ad.keyword ?? 'No Keyword'}
                                 </small>
 
@@ -4893,7 +4900,7 @@ $(document).on(
 
         text:'Please select state and city ',
 
-        confirmButtonColor:'#ff2e88'
+        confirmButtonColor:'var(--maincolor)'
 
     });
 
@@ -4932,7 +4939,7 @@ $(document).on(
 
         text:'Location already added ',
 
-        confirmButtonColor:'#ff2e88'
+        confirmButtonColor:'var(--maincolor)'
 
     });
             return;
@@ -5038,7 +5045,7 @@ $("#deleteProfileBtn").click(function(){
 
         showCancelButton: true,
 
-        confirmButtonColor: "#ff2e88",
+        confirmButtonColor: "var(--maincolor)",
 
         cancelButtonColor: "#6c757d",
 

@@ -24,13 +24,12 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 <link rel="icon" type="image/png" href="{{ asset('img/favicon.jpeg') }}">
 <link rel="stylesheet"
 href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+@include('partials.site-theme')
+
 </head>
 <body>
 <style>
 :root {
-    --pink: #ff2e88;
-    --pink-light: #fff0f7;
-    --pink-gradient: linear-gradient(45deg, #ff2e88, #ff66b2);
     --radius-card: 20px;
     --radius-input: 14px;
     --shadow-card: 0 8px 28px rgba(0,0,0,0.07);
@@ -93,7 +92,7 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 
 .badge-premium {
     background: #fff0f7;
-    color: #ff2e88;
+    color: var(--maincolor);
     padding: 8px 15px;
     border-radius: 30px;
     font-size: 13px;
@@ -199,12 +198,12 @@ float: right !important;
     align-items: center;
     gap: 7px;
 }
-.filter-tab:hover { border-color: #ffc0da; color: #ff2e88; }
+.filter-tab:hover { border-color:var(--maincolor); color: var(--maincolor); }
 .filter-tab.active-tab {
-    background: linear-gradient(45deg,#ff2e88,#ff66b2);
+    background: var(--pink-gradient);
     border-color: transparent;
     color: white;
-    box-shadow: 0 4px 14px rgba(255,46,136,0.25);
+    box-shadow: var(--pink-shadow);
 }
 
 .tab-count {
@@ -230,7 +229,7 @@ float: right !important;
     flex-wrap: wrap;
 }
 .btn-promote-ad {
-    background: linear-gradient(45deg,#ff2e88,#ff66b2);
+    background: linear-gradient(45deg,var(--maincolor),#ff66b2);
     color: white;
     border: none;
     border-radius: 50px;
@@ -291,10 +290,10 @@ float: right !important;
     font-weight: 600;
     flex-wrap: wrap;
 }
-.slot-strip i { color: #ff2e88; }
+.slot-strip i { color: var(--maincolor); }
 .slot-strip .slot-pill {
     background: #fff0f7;
-    color: #ff2e88;
+    color: var(--maincolor);
     border-radius: 50px;
     padding: 2px 10px;
     font-size: 11px;
@@ -325,7 +324,7 @@ float: right !important;
 }
 
 .btn-post-new {
-    background: linear-gradient(45deg,#ff2e88,#ff66b2);
+    background: var(--pink-gradient);
     color: white;
     border: none;
     border-radius: 50px;
@@ -336,7 +335,7 @@ float: right !important;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    box-shadow: 0 4px 14px rgba(255,46,136,0.25);
+    box-shadow: var(--pink-shadow);
     transition: .2s;
 }
 .btn-post-new:hover { transform: translateY(-2px); color: white; }

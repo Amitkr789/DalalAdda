@@ -41,6 +41,8 @@ class User extends Authenticatable
             'pck',
             'is_verified',
             'is_blocked',
+            'hide_phone',
+    'hide_whatsapp',
             ];
 
             protected $casts = [

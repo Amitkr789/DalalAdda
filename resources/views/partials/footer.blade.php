@@ -135,7 +135,7 @@
 }
 
 .select2-container--default.select2-container--focus .select2-selection--single{
-    border-color:#ff2e88;
+    border-color:var(--maincolor);
 }
 
 .select2-container--disabled .select2-selection--single{
@@ -146,7 +146,7 @@
 
 .select2-dropdown{
     border-radius:14px;
-    border:1px solid #ff2e88;
+    border:1px solid var(--maincolor);
     overflow:hidden;
     box-shadow:0 10px 30px rgba(255,46,136,0.15);
 }
@@ -159,12 +159,12 @@
 }
 
 .select2-results__option--highlighted[aria-selected]{
-    background:#ff2e88 !important;
+    background:var(--maincolor) !important;
     color:#fff !important;
 }
 
 .select2-selection__clear{
-    color:#ff2e88 !important;
+    color:var(--maincolor) !important;
     font-weight:700;
 }
 
@@ -177,7 +177,7 @@
 .search-group-label{
     font-size:13px;
     font-weight:700;
-    color:#ff2e88;
+    color:var(--maincolor);
     text-transform:uppercase;
     letter-spacing:0.5px;
     margin-bottom:12px;
@@ -188,14 +188,14 @@
 
 .field-loader{
     display:none;
-    color:#ff2e88;
+    color:var(--maincolor);
     margin-left:6px;
     font-size:12px;
 }
 
 .btn-reset-search{
     background:#fff0f7;
-    color:#ff2e88;
+    color:var(--maincolor);
     border:none;
     border-radius:50px;
     padding:12px 20px;
@@ -210,7 +210,7 @@
 }
 
 .btn-pink{
-    background:#ff2e88;
+    background:var(--maincolor);
     color:#fff;
     border:none;
     border-radius:50px;
@@ -345,8 +345,7 @@
             <!-- LEFT SIDE -->
             <div class="col-lg-4">
 
-                <img src="{{ asset('img/logoss.png') }}"
-                     alt="Logo"
+                     <img src="{{ $globalSiteSetting->logo_url ?? asset('img/logoss.png') }}" alt="{{ $globalSiteSetting->site_name }}"
                      class="footer-logo mb-4"
                      style="max-width:190px;">
 

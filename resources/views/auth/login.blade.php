@@ -20,11 +20,11 @@
 
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+@include('partials.site-theme')
 <style>
 :root{
-    --primary:#ff2e88;
-    --primary-soft:#ff66b2;
+    --primary:var(--maincolor);
+    --primary-soft:var(--brand-accent);
     --primary-tint:rgba(255,46,136,.08);
     --ink:#2b2b2b;
     --muted:#8d8d95;
@@ -42,7 +42,23 @@ body{
     padding:28px 20px;
     background:radial-gradient(circle at 15% 10%, #fff2f8 0%, #f7f6fb 45%, #f4f4f8 100%);
 }
+.back_button{
+    position: relative;
+    top:-15px;
+     width:26px;
+    height:26px;
+    border-radius:50%;
+    font-size:11.5px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1.5px solid #e6e2e6;
+    color:var(--muted);
+    background:#fff;
+    cursor: pointer;
 
+}
 /* ===== CARD SHELL ===== */
 
 .login-card-shell{
@@ -578,10 +594,10 @@ body{
     <!-- ============ LEFT PANEL ============ -->
     <div class="left-panel">
 
-        <div class="brand">
+        <a href="/" style="color:white; text-decoration:none;"><div class="brand">
             <div class="logo"><i class="fa-solid fa-bullhorn"></i></div>
             <div class="brand-name">DalalAdda</div>
-        </div>
+        </div></a>
 
         <span class="badge-pill"><i class="fa-solid fa-bolt"></i> India's Fastest Growing Classifieds</span>
 
@@ -617,11 +633,11 @@ body{
         <div class="cat-block">
             <p class="cat-label">Popular Categories</p>
             <div class="cat-grid">
-                <span class="cat-chip"><i class="fa-solid fa-mobile-screen"></i> Mobiles</span>
-                <span class="cat-chip"><i class="fa-solid fa-car"></i> Vehicles</span>
-                <span class="cat-chip"><i class="fa-solid fa-house"></i> Property</span>
-                <span class="cat-chip"><i class="fa-solid fa-couch"></i> Furniture</span>
-                <span class="cat-chip"><i class="fa-solid fa-briefcase"></i> Jobs</span>
+                @foreach($category as $allCategory)
+                <a href="{{ url('category/'.$allCategory->slug) }}" style="color: white; text-decoration:none;"><span class="cat-chip"><i class="fa-solid fa-mobile-screen"></i>{{$allCategory->name}}</span></a>
+                @endforeach
+
+
             </div>
         </div>
 
@@ -629,6 +645,7 @@ body{
 
     <!-- ============ RIGHT PANEL ============ -->
     <div class="right-panel">
+        <div class="back_button_section"><span class="back_button"><i class="fa-solid fa-arrow-left"></i></span></div>
 
         <h1 class="main-title">Welcome Back</h1>
         <p class="login-subtitle">Login to continue to your dashboard</p>
@@ -655,9 +672,9 @@ body{
                     class="form-control has-toggle"
                     placeholder="Enter Password"
                 >
-                <button type="button" class="toggle-password" data-target="#password" tabindex="-1" aria-label="Show password">
+                <span type="button" class="toggle-password" data-target="#password" tabindex="-1" aria-label="Show password">
                     <i class="fa-solid fa-eye"></i>
-                </button>
+                </span>
             </div>
 
             <div class="remember-row">
@@ -816,7 +833,10 @@ Swal.fire({
     text:@json(session('error'))
 });
 @endif
-
+$(document).on('click', '.back_button',  function(e){
+    e.preventDefault();
+    history.back();
+})
 </script>
 
 </body>

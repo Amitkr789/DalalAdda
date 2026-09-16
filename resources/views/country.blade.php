@@ -101,7 +101,7 @@
     font-size:16px;
     font-weight:600;
     line-height:1.3;
-    color: #ff2e88 !important;
+    color: var(--maincolor) !important;
     white-space:normal;
     word-break:break-word;
     margin-top: -20px;

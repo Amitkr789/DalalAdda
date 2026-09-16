@@ -54,12 +54,12 @@ foreach ($ads as $ad) {
 /* @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap'); */
 
 :root{
-    --primary:#ff2e88;
-    --primary-dark:rgb(207, 27, 90);
+    --primary:var(--maincolor);
+    --primary-dark:var(--brand-accent);
     --gold:#ffa920;
     --bg:#f7f3ef;
-    --ink:#ff2e88;
-    --muted:#f862a3;
+    --ink:var(--maincolor);
+    --muted:var(--brand-accent);
     --card:#ffffff;
     --tint:#f6eef0;
     --border:#e8e0e3;
@@ -368,7 +368,7 @@ FEED / AD CARD
 
 .tier-vvip{background:var(--gold);}
 .tier-premium{background:var(--primary);}
-.tier-top{background:#ff2e88;}
+.tier-top{background:var(--maincolor);}
 
 .post-body{
     padding:20px;
@@ -955,19 +955,27 @@ MOBILE
                 <h4 class="section-title">Contact Info</h4>
 
                 <ul class="info-list">
-                    <li>
-                        <i class="fa-solid fa-phone"></i>
-                        <span>{{ $user->phone ?? 'N/A' }}</span>
-                    </li>
-                    <li>
-                        <i class="fa-brands fa-whatsapp"></i>
-                        <span>{{ $user->whatsapp_number ?? 'N/A' }}</span>
-                    </li>
-                    <li>
-                        <i class="fa-solid fa-location-dot"></i>
-                        <span>{{ $user->address ?? 'N/A' }}</span>
-                    </li>
-                </ul>
+
+    @if(!($user->hide_phone ?? false))
+    <li>
+        <i class="fa-solid fa-phone"></i>
+        <span>{{ $user->phone ?? 'N/A' }}</span>
+    </li>
+    @endif
+
+    @if(!($user->hide_whatsapp ?? false))
+    <li>
+        <i class="fa-brands fa-whatsapp"></i>
+        <span>{{ $user->whatsapp_number ?? 'N/A' }}</span>
+    </li>
+    @endif
+
+    <li>
+        <i class="fa-solid fa-location-dot"></i>
+        <span>{{ $user->address ?? 'N/A' }}</span>
+    </li>
+
+</ul>
 
             </div>
         </div>

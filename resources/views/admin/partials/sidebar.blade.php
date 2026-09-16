@@ -227,10 +227,16 @@ $can = fn($module) => $__admin && $__admin->hasAccess($module);
         </li>
         @endif
         @if($can('users'))
-        <li class="pc-item">
+        {{-- <li class="pc-item">
           <a href="{{ url('admin/payments') }}" class="pc-link">
             <span class="pc-micon"><i class="ti ti-credit-card"></i></span>
             <span class="pc-mtext">Manage Payments</span>
+          </a>
+        </li> --}}
+         <li class="pc-item">
+          <a href="{{ url('admin/payment-gateways') }}" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-credit-card"></i></span>
+            <span class="pc-mtext">Payment gateways</span>
           </a>
         </li>
         @endif
@@ -259,6 +265,8 @@ $can = fn($module) => $__admin && $__admin->hasAccess($module);
             <span class="pc-mtext">Locations</span>
           </a>
         </li>
+       
+        
         @endif
         @if($can('users'))
         <li class="pc-item">
@@ -292,6 +300,18 @@ $can = fn($module) => $__admin && $__admin->hasAccess($module);
             <span class="pc-mtext">Backup</span>
           </a>
         </li>
+          <li class="pc-item">
+          <a href="{{ url('/admin/site-settings') }}" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-map-pin"></i></span>
+            <span class="pc-mtext">Site Settings</span>
+          </a>
+        </li>
+        <li class="pc-item">
+    <a href="/admin/payment-orders" class="pc-link">
+        <span class="pc-micon"><i class="ti ti-receipt-2"></i></span>
+        <span class="pc-mtext">Transactions</span>
+    </a>
+</li>
         @endif
         
 

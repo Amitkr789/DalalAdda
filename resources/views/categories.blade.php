@@ -57,7 +57,7 @@
 }
 
 .subcategory-list a:hover{
-    color:#ff2e88;
+    color:var(--maincolor);
 }
 
 .view-more{
@@ -69,7 +69,7 @@
 }
 
 .view-more:hover{
-    color:#ff2e88;
+    color:var(--maincolor);
 }
 
 @media(max-width:768px){

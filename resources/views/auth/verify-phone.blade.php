@@ -12,17 +12,15 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+@include('partials.site-theme')
 <style>
 :root{
-    --pink: #ff2e88;
-    --pink-light: #fff0f7;
-    --pink-gradient: linear-gradient(45deg, #ff2e88, #ff66b2);
-    --ink:#1a1a2e;
+    --primary:var(--maincolor);
+    --primary-soft:var(--brand-accent);
+    --primary-tint:rgba(255,46,136,.08);
+    --ink:#2b2b2b;
     --muted:#8d8d95;
-    --radius-card: 24px;
-    --radius-input: 14px;
 }
-
 *{ box-sizing:border-box; }
 
 body{
@@ -33,7 +31,7 @@ body{
     align-items:center;
     justify-content:center;
     padding:24px;
-    background:radial-gradient(circle at 15% 10%, #fff2f8 0%, #f7f6fb 45%, #f4f4f8 100%);
+    background:var(--pink-gradient);
     color:var(--ink);
 }
 

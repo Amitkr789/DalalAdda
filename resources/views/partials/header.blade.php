@@ -11,7 +11,7 @@
         <!-- LOGO -->
         <div class="col-lg-2 col-4">
 
-            <a href="/"><img src="{{ asset('img/logoss.png') }}" alt="Logo" class="logo"></a>
+            <a href="/"><img src="{{ $globalSiteSetting->logo_url ?? asset('img/logoss.png') }}" alt="{{ $globalSiteSetting->site_name }}" class="logo"></a>
         </div>
 
         <!-- SEARCH -->

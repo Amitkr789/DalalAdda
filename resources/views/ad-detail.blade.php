@@ -15,12 +15,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.jpeg') }}">
+    @include('partials.site-theme')
 
 <style>
 :root {
-    --pink: #ff2e88;
-    --pink-light: #fff0f7;
-    --pink-gradient: linear-gradient(45deg, #ff2e88, #ff66b2);
     --radius-card: 20px;
     --shadow-card: 0 8px 28px rgba(0,0,0,0.07);
 }
@@ -55,7 +53,7 @@ body {
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 18px;
-    box-shadow: 0 6px 18px rgba(255,46,136,.28);
+    box-shadow:var(--pink-shadow);
     flex-shrink: 0;
 }
 .back-btn:hover { transform: translateX(-3px); }
@@ -146,12 +144,12 @@ body {
     font-weight: 700;
     text-decoration: none;
     transition: .2s;
-    box-shadow: 0 4px 14px rgba(255,46,136,.25);
+    box-shadow: var(--pink-shadow);
 }
 .btn-view-online:hover {
     transform: translateY(-2px);
     color: #fff;
-    box-shadow: 0 6px 18px rgba(255,46,136,.35);
+    box-shadow: var(--pink-shadow);
 }
 
 /* ── CARD PREVIEW ── */
@@ -357,11 +355,11 @@ body {
 
 /* ── SLOT STRIP ── */
 .slot-card {
-    background: #fff0f7;
+    background: var(--pink-light);
     border-radius: 16px;
     padding: 16px 20px;
     margin-bottom: 24px;
-    border: 1px solid #ffd6ea;
+    border: 1px solid var(--pink-light);
     display: flex;
     flex-wrap: wrap;
     align-items: center;

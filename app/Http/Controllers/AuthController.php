@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Admin\Category;
 use App\Mail\OtpMail;
 use App\Models\UserWallet;
 use Illuminate\Support\Facades\RateLimiter;
@@ -42,10 +43,24 @@ class AuthController extends Controller
     }
 
     public function login(){
-        return view('auth/login');
+
+        $category=Category::withCount('ads')->orderBy('featured_order', 'asc')->limit(8)->get();
+
+
+        return view('auth/login',
+        [
+            'category'=> $category,
+        ]
+        );
     }
     public function register(){
-        return view('auth/register');
+
+        $category=Category::withCount('ads')->orderBy('featured_order', 'asc')->limit(8)->get();
+
+        return view('auth/register',
+          [
+            'category'=> $category,
+        ]);
     }
     public function forget(){
         return view('auth/forget');
