@@ -1,823 +1,481 @@
 @extends('layouts.app')
-@section('title', 'Dalal Adda | No.#1 Leading Business & Service Directory')
+@section('title', 'Dalal Adda | Local Business, Service & Classified Ads in India')
+
+@php
+    $recentAds  = $recentAds ?? collect();
+    $totalAds   = $cities->sum('count');
+    $metaDesc   = 'Browse classified ads across India on Dalal Adda: jobs, real estate, vehicles, services and more. Find ads in your city or post your own.';
+
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@graph'   => [
+            [
+                '@type' => 'Organization',
+                '@id'   => url('/') . '#org',
+                'name'  => 'Dalal Adda',
+                'url'   => url('/'),
+            ],
+            [
+                '@type'     => 'WebSite',
+                'name'      => 'Dalal Adda',
+                'url'       => url('/'),
+                'publisher' => ['@id' => url('/') . '#org'],
+            ],
+            [
+                '@type' => 'ItemList',
+                'name'  => 'Ad categories',
+                'itemListElement' => collect($categories)->values()->map(fn ($c, $i) => [
+                    '@type'    => 'ListItem',
+                    'position' => $i + 1,
+                    'name'     => $c->name,
+                    'url'      => url('category/' . $c->slug),
+                ])->all(),
+            ],
+        ],
+    ];
+@endphp
+
+{{-- layouts/app.blade.php needs @stack('head') inside <head> --}}
+@push('head')
+    <meta name="description" content="{{ $metaDesc }}">
+    <link rel="canonical" href="{{ url('/') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Dalal Adda | Local Business, Service &amp; Classified Ads">
+    <meta property="og:description" content="{{ $metaDesc }}">
+    <meta property="og:url" content="{{ url('/') }}">
+@endpush
 
 @section('content')
+<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 
-<br>
 <style>
-    .city-category-box{
-    background:#fff;
-    border-radius:20px;
-    padding:35px;
-    margin-bottom:25px;
-}/* ===================== IMPORTANT NOTICE MODAL ===================== */
-.notice-modal-content{
-    border:none;
-    border-radius:24px;
-    overflow:hidden;
-    box-shadow:0 20px 60px rgba(255,46,136,0.25);
+.da-home{
+    --da:var(--maincolor,#ff2e88);
+    --da-grad:var(--pink-gradient,linear-gradient(45deg,#ff2e88,#ff66b2));
+    --ink:#111827; --muted:#6b7280; --line:#eceef2; --soft:#fff5f9;
+    color:var(--ink);
 }
-.notice-icon{
-    width:64px;
-    height:64px;
-    margin:0 auto 15px;
-    background:linear-gradient(45deg,var(--maincolor),#ff66b2);
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:30px;
-    color:#fff;
-    box-shadow:0 8px 20px rgba(255,46,136,0.3);
-}
-.notice-title{
-    font-family:'Playfair Display', serif;
-    font-weight:700;
-    color:#111827;
-    margin-bottom:15px;
-    font-size:22px;
-}
-.notice-text{
-    font-size:14px;
-    color:#555;
-    line-height:1.7;
-    margin-bottom:10px;
-    text-align:left;
-}
-.notice-lang-btn{
-    background:#fff0f7;
-    color:var(--maincolor);
-    border:2px solid #ffd6e8;
-    border-radius:50px;
-    padding:8px 20px;
-    font-size:13px;
-    font-weight:600;
-    transition:.3s;
-}
-.notice-lang-btn:hover{
-    background:var(--maincolor);
-    color:#fff;
-    border-color:var(--maincolor);
-}
-.notice-ok-btn{
-    background:var(--pink-gradient);
-    color:#fff !important;
-    border:none;
-    border-radius:50px;
-    padding:12px;
-    font-weight:700;
-    font-size:15px;
-    box-shadow:var(--pink-shadow)
-    transition:.3s;
-}
-.notice-ok-btn:hover{
-    transform:translateY(-2px);
-    box-shadow:var(--pink-shadow);
-    color:#fff;
-}
+.da-home a{text-decoration:none}
+.da-sec{padding:28px 0}
+.da-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.da-head h2{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em}
+.da-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.da-more{color:var(--da);font-weight:700;font-size:14px;white-space:nowrap}
 
-.category-title{
-    text-align:center;
-    font-size:34px;
-    color:;
-    margin-bottom:30px;
-}
+/* HERO */
+.da-hero{margin:16px 0 4px;border-radius:28px;padding:44px;color:#fff;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;
+    background:radial-gradient(circle at 85% 10%,rgba(255,46,136,.55),transparent 45%),
+               radial-gradient(circle at 10% 100%,rgba(124,58,237,.45),transparent 45%),#111827}
+.da-pill{display:inline-block;border:1px solid rgba(255,255,255,.25);border-radius:50px;padding:6px 14px;font-size:12px;font-weight:700}
+.da-hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin:16px 0 14px;color:#fff}
+.da-hero h1 em{font-style:normal;color:#ff7ab8}
+.da-hero p{color:#d1d5db;max-width:480px;margin:0 0 24px;font-size:16px}
+.da-cta{display:flex;gap:12px;flex-wrap:wrap}
+.da-btn.da-btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.45)}
+.da-trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:#e5e7eb}
+.da-hero-art img{width:100%;height:auto;display:block}
 
-.city-list{
-    display:flex;
-    gap:15px;
-    justify-content:center;
-    flex-wrap:wrap;
-}
+/* CATEGORIES */
+.da-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.da-cat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 8px;background:#fff;
+    border:1px solid var(--line);border-radius:18px;text-align:center;transition:.2s}
+.da-cat:hover{transform:translateY(-4px);border-color:var(--da);box-shadow:0 12px 26px rgba(17,24,39,.08)}
+.da-cat i{font-size:32px}
+.da-cat span{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
 
-.city-btn{
-    border:1px solid var(--maincolor);
-    padding:12px 24px;
-    border-radius:50px;
-    text-decoration:none;
-    color:var(--maincolor);
-    transition:0.3s;
-    background:white;
-}
+/* AD CARDS */
+.da-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.da-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;transition:.2s;min-width:0}
+.da-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(17,24,39,.1)}
+.da-card.is-vvip{border:2px solid #f5b301}
+.da-card.is-premium{border:2px solid var(--da)}
+.da-media{position:relative;aspect-ratio:4/3;overflow:hidden}
+.da-media img{width:100%;height:100%;object-fit:cover;display:block}
+.da-media .carousel,.da-media .carousel-inner,.da-media .carousel-item{height:100%}
+.da-media .carousel-control-prev,.da-media .carousel-control-next{z-index:3;width:18%}
+.da-tag{position:absolute;top:10px;left:10px;z-index:2;padding:5px 11px;border-radius:50px;font-size:11px;
+    font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--ink);color:#fff;pointer-events:none}
+.is-vvip .da-tag{background:#f5b301;color:#111}
+.is-premium .da-tag{background:var(--da-grad)}
+.da-body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.da-title{font-size:16px;font-weight:700;line-height:1.35;margin:0}
+.da-title a{color:var(--ink)}
+.da-desc{font-size:13px;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.da-loc{font-size:12.5px;font-weight:600;color:#374151;margin-top:auto}
+.da-loc i{color:var(--da)}
+.da-actions{display:flex;gap:8px;position:relative;z-index:2;margin-top:6px}
+.da-actions a{flex:1;text-align:center;border-radius:50px;padding:9px;font-size:13px;font-weight:700;color:#fff}
+.da-actions a:hover{color:#fff;filter:brightness(1.1)}
+.da-call{background:var(--ink)}
+.da-wa{background:#128c4a}
 
-.city-btn:hover{
-    background:var(--maincolor);
-    color:white !important;
-}
-.category-section{
-    border:1px solid #dcdcdc;
-    background:#f7f7f7;
-    padding:10px;
-}
+.da-free .da-tag{position:static;align-self:flex-start;margin:14px 14px 0;background:var(--soft);color:var(--da)}
 
-.category-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:10px;
-}
+/* Skeleton on images only, so text renders immediately */
+.da-skel{background:linear-gradient(100deg,#eef0f3 30%,#f8f9fb 50%,#eef0f3 70%);background-size:220% 100%;animation:daShine 1.3s linear infinite}
+.da-skel.is-loaded{animation:none;background:#f3f4f6}
+@keyframes daShine{to{background-position-x:-220%}}
+@media (prefers-reduced-motion:reduce){.da-skel{animation:none}}
 
-.category-header h3{
-    font-size:20px;
-    margin:0;
-    font-weight:400;
-}
+/* LIVE CHAT TEASER */
+.da-chat{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;border-radius:28px;padding:38px;
+    background:linear-gradient(135deg,var(--soft),#f5f0ff);border:1px solid #fbdbea}
+.da-soon{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--da);border-radius:50px;padding:6px 14px;font-size:12px;font-weight:800}
+.da-soon b{width:8px;height:8px;border-radius:50%;background:var(--da);animation:daPulse 1.4s infinite}
+@keyframes daPulse{50%{opacity:.25}}
+.da-chat h2{font-size:clamp(26px,4vw,36px);font-weight:800;margin:14px 0 10px;letter-spacing:-.02em}
+.da-points{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:8px;font-size:14px}
+.da-points i{color:var(--da);width:22px}
+.da-phone{background:#fff;border-radius:26px;padding:18px;box-shadow:0 24px 50px rgba(124,58,237,.16);max-width:320px;width:100%;margin:0 auto}
+.da-bubble{padding:10px 14px;border-radius:16px;font-size:13px;margin-top:10px;max-width:80%;background:#f3f4f6}
+.da-bubble.me{margin-left:auto;background:var(--da-grad);color:#fff}
+.da-type{height:30px;width:90px;border-radius:16px;margin-top:10px}
+.da-wait{display:flex;gap:8px;flex-wrap:wrap}
+.da-wait input[type=email]{flex:1 1 220px;border:1px solid #e5e7eb;border-radius:50px;padding:12px 18px}
+.da-btn{display:inline-block;border:0;border-radius:50px;padding:12px 26px;font-weight:700;background:var(--da-grad);color:#fff}
+.da-btn:hover{color:#fff;filter:brightness(1.08)}
+.da-float{position:fixed;left:16px;bottom:18px;z-index:1030;background:var(--ink);color:#fff;border-radius:50px;padding:11px 18px;font-size:13px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.da-float:hover{color:#fff}
+.da-float em{font-style:normal;background:var(--da);border-radius:50px;padding:2px 8px;font-size:10px;margin-left:6px}
 
-.category-header strong{
-    font-weight:700;
-}
+/* CITY + BLOG */
+.da-city-input{max-width:280px;border-radius:50px;padding:10px 18px}
+.da-cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.da-city{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:50px;padding:10px 10px 10px 18px;color:var(--ink);font-size:14px;font-weight:600}
+.da-city:hover{border-color:var(--da);color:var(--da)}
+.da-city small{background:var(--soft);color:var(--da);border-radius:50px;padding:3px 10px;font-weight:700}
+.da-blog .da-media{aspect-ratio:16/9}
+.da-empty{border:1px dashed #d1d5db;border-radius:18px;padding:34px;text-align:center;color:var(--muted)}
 
-.category-header a{
-    text-decoration:none;
-    color:#999;
-    font-size:14px;
-    font-weight:600;
-}
-
-.category-item_home{
-     width:100%;          /* IMPORTANT */
-    height:140px;
-    background:#fff;
-    border:1px solid #e5e5e5;
-    border-radius:5px;
-
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-
-    overflow:hidden;     /* IMPORTANT */
-    box-sizing:border-box;
-}
-
-.category-item_home:hover{
-    border-color:#cfcfcf;
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-}
-
-.cat-icon{
-    font-size:58px;
-    margin-bottom:15px;
-}
-
-.cat-title{
-    width:100%;
-    padding:0 10px;
-    font-size:16px;
-    font-weight:600;
-    line-height:1.3;
-    /*color: var(--maincolor) !important;*/
-    white-space:normal;
-    word-break:break-word;
-    margin-top: -20px;
-}
-
-.category-link{
-    text-decoration:none;
-}.mobile-action-row{
-position:relative;
-top:20px;
-}
-.wh_btn{
-    background:#25D366 !important;
-    border-color:#25D366 !important;
-    color:#fff !important;
-    border-radius:30px;
-    padding:8px 16px;
-    font-size:14px;
-    font-weight:600;
-    transition:.3s;
-}
-
-.wh_btn:hover{
-    background:#1ebe5d !important;
-    border-color:#1ebe5d !important;
-    color:#fff !important;
-    transform:translateY(-2px);
-}
-
-.wh_btn i{
-    margin-right:5px;
-}
-.phone_btn{
-    background:#111827 !important;
-    color:#fff !important;
-    border-radius:30px;
-    padding:8px 16px;
-    border:none;
-}
-
-/* ===================== BLOG (homepage list preview) ===================== */
-.blog-directory{ margin-top:10px; }
-.blog-directory .directory-header{
-    display:flex; justify-content:space-between; align-items:center;
-    margin-bottom:18px; flex-wrap:wrap; gap:10px;
-}
-.blog-directory .directory-header h2{
-    font-size:26px; margin:0; font-weight:700;
-}
-.blog-directory .directory-header p{
-    color:#8a8a8a; font-size:14px; margin:4px 0 0;
-}
-.blog-home-list{ display:flex; flex-direction:column; gap:14px; margin-bottom:22px; }
-
-.blog-home-row{
-    display:flex; gap:18px; text-decoration:none; color:#111827;
-    background:#fff; border:1px solid #e5e5e5; border-radius:14px;
-    padding:12px; transition:.2s ease;
-}
-.blog-home-row:hover{
-    border-color:var(--maincolor);
-    box-shadow:0 8px 22px rgba(0,0,0,.06);
-    transform:translateY(-2px);
-    color:#111827;
-}
-
-.blog-home-img{ flex:0 0 190px; width:190px; aspect-ratio:4/3; border-radius:10px; overflow:hidden; background:#f7f7f7; }
-.blog-home-img img{ width:100%; height:100%; object-fit:cover; display:block; transition:.3s; }
-.blog-home-row:hover .blog-home-img img{ transform:scale(1.04); }
-.blog-home-img-empty{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:26px; }
-
-.blog-home-body{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:2px 4px; }
-.blog-home-cat{
-    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-    color:var(--maincolor); margin-bottom:6px;
-}
-.blog-home-title{
-    font-size:17px; font-weight:700; line-height:1.35; margin:0 0 6px; color:#111827;
-}
-.blog-home-excerpt{
-    font-size:13.5px; color:#666; line-height:1.55; margin:0 0 10px;
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-}
-.blog-home-meta{ display:flex; gap:14px; font-size:12px; color:#999; flex-wrap:wrap; }
-.blog-home-meta span{ display:inline-flex; align-items:center; gap:5px; }
-
-.blog-empty-home{
-    text-align:center; padding:40px 20px; border:1px dashed #e0e0e0; border-radius:14px; color:#999;
-}
-
-@media (max-width: 768px){
-.mobile_v{
-display:none;
-}
- .wh_btn{
-        width:42px;
-        height:42px;
-        padding:0;
-        border-radius:50%;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-    }
-
-    .wh_btn span{
-        display:none;
-    }
-
-    .wh_btn i{
-        margin:0;
-        font-size:20px;
-    }
-.phone_btn{
-        width:42px;
-        height:42px;
-        padding:0;
-        border-radius:50%;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-    }
-
-    .phone_btnspan{
-        display:none;
-    }
-
-    .phone_btni{
-        margin:0;
-        font-size:18px;
-    }
-    .product-card{
-        border-radius:15px;
-        overflow:hidden;
-    }
-
-    .product-img img{
-        height:100%;
-        width:100%;
-        object-fit:cover;
-    }
-
-    .product-body{
-        padding:10px;
-    }
-
-    .badge-premium{
-        padding:5px 10px;
-        font-size:11px;
-    }
-
-    .title{
-        font-size:14px;
-        line-height:1.4;
-        margin:5px 0;
-    }
-
-    .description{
-        font-size:12px !important;
-        line-height:1.4;
-    }
-
-    .location{
-        font-size:12px;
-        margin-top:5px !important;
-    }
-
-    /* buttons row */
-
-    .mobile-action-row{
-        position: relative;
-        display: none;
-        top:-10px !important;
-        display:flex;
-        float: right;
-    }
-
-    .mobile-action-row .btn{
-        padding:4px 8px;
-        font-size:13px;
-    }
-
-    .btn-call,
-    .btn-whatsapp{
-        position:static !important;
-        top:auto !important;
-    }
-
-    /* blog list -> stack on mobile */
-    .blog-home-row{ flex-direction:column; }
-    .blog-home-img{ width:100%; flex-basis:auto; aspect-ratio:16/9; }
-    .blog-home-title{ font-size:15.5px; }
-
+@media (max-width:768px){
+    .da-hero{grid-template-columns:1fr;padding:28px 18px;border-radius:20px;text-align:center;gap:18px}
+    .da-cta,.da-trust{justify-content:center}
+    .da-hero p{margin-left:auto;margin-right:auto}
+    .da-hero-art{max-width:340px;margin:0 auto}
+    .da-cats{grid-template-columns:repeat(4,1fr);gap:8px}
+    .da-cat{padding:12px 4px;border-radius:14px}
+    .da-cat i{font-size:22px}
+    .da-cat span{font-size:11px}
+    .da-grid.da-ads{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .da-ads .da-body{padding:10px}
+    .da-ads .da-title{font-size:13.5px}
+    .da-ads .da-desc{display:none}
+    .da-actions a span{display:none}
+    .da-grid.da-ads#rGrid{grid-template-columns:1fr}
+    .da-ads .da-free .da-desc{display:-webkit-box}
+    .da-chat{grid-template-columns:1fr;padding:24px 18px}
+    .da-city-input{max-width:none;width:100%}
 }
 </style>
-<section class="py-5">
 
-<div class="container">
-   <div class="category-section">
+<div class="da-home container">
 
-    <div class="category-header">
-        <h3>Browse by <strong>Category</strong></h3>
-
-        <a href="/all-categories">
-            VIEW MORE <i class="fa-solid fa-bars"></i>
-        </a>
-    </div>
-
-    <div class="row g-2">
-
-        @foreach($categories as $cat)
-
-        <div class="col-6 col-md-4 col-lg-2">
-
-            <a href="{{ url('category/'.$cat->slug) }}"
-               class="category-link">
-
-                <div class="category-item_home">
-
-                    <div class="cat-icon">
-                        <i class="{{ $cat->icon }}"
-                           style="color:{{ $cat->icon_color ?? '#4e67c8' }}"></i>
-                    </div>
-
-                    <div class="cat-title" style="color:{{ $cat->icon_color ?? '#4e67c8' }}">
-                        {{ $cat->name }}
-                    </div>
-
-                </div>
-
-            </a>
-
-        </div>
-
-        @endforeach
-
-    </div>
-
-</div>
-</div>
-<br><br>
-<section class="container">
-    <center><h1>Featured Premium Ads</h1>
-    <p>Discover exclusive profiles and high-priority listings updated daily.</p></center>
-    <div class="row">
-        @foreach($featuredAds as $item)
-        @php
-    $images = $item->images ?? [];
-
-    $firstImage = !empty($images[0])
-        ? asset('uploads/ads/'.$images[0])
-        : 'https://placehold.co/600x800';
-
-    $isPremiumSlider = in_array(
-        strtolower($item->keyword),
-        ['vvip','premium']
-    );
-@endphp
-<div class="col-md-12 col-12 mb-4">
-
-             <div class="product-card trackClick
-        {{ strtolower($item->keyword) == 'vvip'
-        ? 'vvip-border'
-        : (strtolower($item->keyword) == 'premium'
-            ? 'premium-border'
-            : '') }}"
-        data-id="{{ $item->id }}"
-        data-type="connect"
-         onclick="window.location.href='{{ url('ad/'.$item->slug) }}'">
-
-        <!-- PREMIUM ICON -->
-        @if(in_array(strtolower($item->keyword), ['vvip','premium']))
-
-        <div class="premium-badge">
-
-            <i class="fa-solid fa-crown"></i>
-
-            {{($item->keyword)}}
-
-        </div>
-
-        @endif
-        <div class="row g-0 h-100">
-                    @if(in_array(strtolower($item->keyword), ['vvip','premium','top']))
-
-
-<div class="col-4 col-md-3 d-flex p-0">
-    <div class="product-img w-100">
-    @if($isPremiumSlider && count($images) > 1)
-
-        <div id="adSlider{{ $item->id }}"
-             class="carousel slide w-100"
-             data-bs-ride="carousel">
-
-            <div class="carousel-inner">
-
-                @foreach($images as $key => $img)
-
-                    <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
-
-                        <img src="{{ asset('uploads/ads/'.$img) }}"
-                             class="d-block w-100 ad-slider-img"
-                             alt="{{ $item->title }}">
-
-                    </div>
-
-                @endforeach
-
+    {{-- HERO --}}
+    <header class="da-hero">
+        <div class="da-hero-text">
+            <span class="da-pill">India's local classifieds</span>
+            <h1>Your city's ads, <em>all in one adda</em></h1>
+            <p>Jobs, property, vehicles and local services. Find them and talk directly to the advertiser.</p>
+            <div class="da-cta">
+                @auth
+                    <a class="da-btn" href="{{ url('dashboard') }}">+ Post an Ad</a>
+                @else
+                    <a class="da-btn" href="{{ url('register') }}">+ Post Free Ad</a>
+                @endauth
+                <a class="da-btn da-btn-ghost" href="#premium">Browse Ads</a>
             </div>
-
-            <button class="carousel-control-prev"
-                    type="button"
-                    data-bs-target="#adSlider{{ $item->id }}"
-                    data-bs-slide="prev">
-
-                <span class="carousel-control-prev-icon"></span>
-
-            </button>
-
-            <button class="carousel-control-next"
-                    type="button"
-                    data-bs-target="#adSlider{{ $item->id }}"
-                    data-bs-slide="next">
-
-                <span class="carousel-control-next-icon"></span>
-
-            </button>
-
-        </div>
-
-    @else
-
-
-            <img src="{{ $firstImage }}"
-                 alt="{{ $item->title }}">
-
-
-
-    @endif
-        </div>
-</div>
-@endif
-            @php
-$isPremium = in_array(strtolower($item->keyword), ['vvip','premium','top']);
-@endphp
-
-<div class="{{ $isPremium ? 'col-8 col-md-9' : 'col-12' }} p-0"><div class="product-body">
-
-
-                <div class="badge-premium">
-
-                    {{ $item->keyword ?? 'Free' }}
-
-                </div>
-
-            <div class="title phone_desc">
-
-                <a href="{{ url('ad/'.$item->slug) }}" style="color:var(--maincolor);text-decoration: none;">{{ Str::limit($item->title, 20) }}</a>
-
-
+            <div class="da-trust">
+                <span><i class="fa-solid fa-layer-group"></i> {{ number_format($totalAds) }} listings</span>
+                <span><i class="fa-solid fa-shield-halved"></i> Never pay in advance</span>
             </div>
-            <div class="title deskto_desc">
-
-                <a href="{{ url('ad/'.$item->slug) }}" style="color:var(--maincolor);text-decoration: none;">{{ Str::limit($item->title, 60) }}</a>
-
-
-            </div>
-            <div class="description phone_desc" style="font-size:13px;">
-               {!! \Illuminate\Support\Str::words(strip_tags($item->description), 10) !!}
-            </div>
-            <div class="description deskto_desc" style="font-size:13px;">
-               {!! \Illuminate\Support\Str::words(strip_tags($item->description), 40) !!}
-            </div>
-
-            <div class="location mt-2 fw-bold">
-
-                <i class="fa-solid fa-location-dot"></i>
-
-                {{ $item->locations[0] ?? 'Location' }}
-
-            </div>
-
         </div>
-  @php
-    $keyword = strtolower($item->keyword);
-@endphp
-
-@if(in_array($keyword, ['top','vvip','premium','vvip']))
-
-<div class="row mobile-action-row mx-2">
-    <div class="d-flex">
-
-        {{-- Call Button --}}
-        <a href="tel:{{ $item->phone_number }}"
-           class="btn-call trackClick"
-           data-id="{{ $item->id }}"
-           data-type="call"
-           style="position:relative;top:-30px;text-decoration:none;">
-
-            <button class="btn phone_btn">
-                <i class="fa-solid fa-phone"></i>
-                <span class="mobile_v">Call</span>
-            </button>
-
-        </a>
-
-        {{-- WhatsApp only for Combo, Premium, VVIP --}}
-        @if(in_array($keyword, ['premium','vvip']))
-
-        <a href="https://wa.me/{{ $item->whatsapp_number }}"
-           target="_blank"
-           class="btn-whatsapp trackClick mx-2"
-           data-id="{{ $item->id }}"
-           data-type="whatsapp"
-           style="position:relative;top:-30px;text-decoration:none;">
-
-            <button class="btn wh_btn">
-                <i class="fa-brands fa-whatsapp"></i>
-                <span class="mobile_v">WhatsApp</span>
-            </button>
-
-        </a>
-
-        @endif
-
-    </div>
-</div>
-
-@endif
-
-
-
-    </div>
+        <div class="da-hero-art">
+            <img src="{{ asset('img/hero-adda.svg') }}" alt="Jobs, homes and vehicles listed across a city" width="520" height="400" fetchpriority="high">
         </div>
+    </header>
 
-
-
-    </div>
-
+    {{-- CATEGORIES --}}
+    <nav class="da-sec" aria-label="Categories">
+        <div class="da-head">
+            <h2>Browse by category</h2>
+            <a class="da-more" href="{{ url('all-categories') }}">View all &rarr;</a>
         </div>
-
-@endforeach
-
-  <a href="premium-ads"><button class="viewall">
-        VIEW ALL
-    </button></a>
-    </div>
-</section>
-
-<section class="container city-directory">
-
-    <div class="directory-header">
-
-        <h2>
-
-           Browse by city
-
-            <span class="total-count">
-               {{ $cities->sum('count') }}
-            </span>
-
-        </h2>
-
-        <input type="text"
-               id="citySearch"
-               class="city-search form-control"
-               placeholder="Search city...">
-
-    </div>
-
-    <div class="row g-3" id="cityGrid">
-
-       @foreach($cities as $city)
-<div class="col-lg-3 col-md-4 col-6 city-item">
-    <a href="/locations/{{ $city['slug'] }}"
-       class="city-link">
-        <span class="city-name">
-           {{ $city['name'] }}
-        </span>
-        <span class="city-badge">
-            {{ $city['count'] }}
-        </span>
-    </a>
-</div>
-@endforeach
-    </div>
- <a href="/locations"><button class="viewall">
-        VIEW ALL
-    </button></a>
-</section>
-
-<!-- ===================== BLOG (just below "Browse by city") ===================== -->
-<section class="container blog-directory">
-
-    <div class="directory-header">
-        <div>
-            <h2>From the <strong>Blog</strong></h2>
-            <p>Guides, tips and updates from our team.</p>
-        </div>
-    </div>
-
-    @if($blogPosts->count())
-        <div class="blog-home-list">
-            @foreach($blogPosts as $post)
-            <a href="{{ url('/blog/'.$post->slug) }}" class="blog-home-row">
-                <div class="blog-home-img">
-                    @if($post->featured_image)
-                        <img src="{{ $post->featured_image }}"
-                             alt="{{ $post->featured_image_alt ?: $post->title }}"
-                             loading="lazy"
-                             width="{{ $post->featured_image_width }}"
-                             height="{{ $post->featured_image_height }}">
-                    @else
-                        <div class="blog-home-img-empty"><i class="fa-regular fa-newspaper"></i></div>
-                    @endif
-                </div>
-
-                <div class="blog-home-body">
-                    @if($post->category)
-                        <span class="blog-home-cat">{{ $post->category->name }}</span>
-                    @endif
-
-                    <h3 class="blog-home-title">{{ Str::limit($post->title, 70) }}</h3>
-
-                    <p class="blog-home-excerpt">
-                        {{ Str::limit($post->excerpt ?: strip_tags($post->content), 120) }}
-                    </p>
-
-                    <div class="blog-home-meta">
-                        <span><i class="fa-regular fa-calendar"></i> {{ optional($post->published_at)->format('d M Y') }}</span>
-                        <span><i class="fa-regular fa-clock"></i> {{ $post->reading_time_minutes }} min read</span>
-                    </div>
-                </div>
-            </a>
+        <div class="da-cats">
+            @foreach($categories as $cat)
+                <a class="da-cat" href="{{ url('category/'.$cat->slug) }}">
+                    <i class="{{ $cat->icon }}" style="color:{{ $cat->icon_color ?? '#4e67c8' }}" aria-hidden="true"></i>
+                    <span>{{ $cat->name }}</span>
+                </a>
             @endforeach
         </div>
+    </nav>
 
-        <a href="/blog"><button class="viewall">VIEW ALL</button></a>
-    @else
-        <div class="blog-empty-home">
-            <i class="fa-regular fa-newspaper" style="font-size:26px;display:block;margin-bottom:8px;"></i>
-            No blog posts published yet.
+    {{-- PREMIUM + RECENT ADS --}}
+    @foreach([
+        ['Premium Ads', 'High-priority listings, updated daily', $featuredAds, url('premium-ads'), 'p'],
+        ['Recent Ads', 'Freshly posted', $recentAds, null, 'r'],
+    ] as [$heading, $sub, $ads, $moreUrl, $prefix])
+        <section class="da-sec" id="{{ $prefix === 'p' ? 'premium' : 'recent' }}">
+            <div class="da-head">
+                <div>
+                    <h2>{{ $heading }}</h2>
+                    <p>{{ $sub }}</p>
+                </div>
+                @if($moreUrl)
+                    <a class="da-more" href="{{ $moreUrl }}">View all &rarr;</a>
+                @endif
+            </div>
+
+            @if($ads->isEmpty())
+                <div class="da-empty">
+                    {{ $prefix === 'p' ? 'No premium ads are live right now.' : 'No recent ads yet.' }}
+                    <a class="da-more" href="{{ url(auth()->check() ? 'dashboard' : 'register') }}">Post yours &rarr;</a>
+                </div>
+            @endif
+
+            <div class="da-grid da-ads" id="{{ $prefix }}Grid">
+                @foreach($ads as $item)
+                    @php
+                        $images  = array_values(array_filter($item->images ?? []));
+                        // Recent = free ads, so an expired paid keyword is ignored
+                        $keyword = $prefix === 'r' ? '' : strtolower($item->keyword ?? '');
+                        $rich    = in_array($keyword, ['vvip', 'premium']);
+                        $paid    = in_array($keyword, ['vvip', 'premium', 'top']);
+                        $wa      = preg_replace('/\D/', '', (string) $item->whatsapp_number);
+                        $wa      = strlen($wa) === 10 ? '91'.$wa : $wa;
+                        $slider  = 'da-'.$prefix.$item->id;
+                        $eager   = $prefix === 'p' && $loop->index < 2;
+                    @endphp
+                    <article class="da-card {{ $rich ? 'is-'.$keyword : '' }} {{ $paid ? '' : 'da-free' }}">
+                        <span class="da-tag">
+                            @if($rich)<i class="fa-solid fa-crown"></i>@endif
+                            {{ $paid ? $item->keyword : 'Free' }}
+                        </span>
+
+                        @if($paid)
+                        <div class="da-media da-skel">
+                            @if($rich && count($images) > 1)
+                                <div id="{{ $slider }}" class="carousel slide" data-bs-ride="carousel">
+                                    <div class="carousel-inner">
+                                        @foreach($images as $img)
+                                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                                                <img src="{{ asset('uploads/ads/'.$img) }}" alt="{{ $item->title }} - photo {{ $loop->iteration }}" loading="{{ $loop->first && $eager ? 'eager' : 'lazy' }}">
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#{{ $slider }}" data-bs-slide="prev" aria-label="Previous photo">
+                                        <span class="carousel-control-prev-icon"></span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#{{ $slider }}" data-bs-slide="next" aria-label="Next photo">
+                                        <span class="carousel-control-next-icon"></span>
+                                    </button>
+                                </div>
+                            @else
+                                <img src="{{ !empty($images) ? asset('uploads/ads/'.$images[0]) : 'https://placehold.co/600x450?text=Dalal+Adda' }}"
+                                     alt="{{ $item->title }}" loading="{{ $eager ? 'eager' : 'lazy' }}">
+                            @endif
+                        </div>
+                        @endif
+
+                        <div class="da-body">
+                            <h3 class="da-title">
+                                <a href="{{ url('ad/'.$item->slug) }}" class="stretched-link trackClick" data-id="{{ $item->id }}" data-type="connect">{{ Str::limit($item->title, 60) }}</a>
+                            </h3>
+                            <p class="da-desc">{{ Str::words(html_entity_decode(strip_tags($item->description)), 20) }}</p>
+                            <div class="da-loc"><i class="fa-solid fa-location-dot"></i> {{ $item->locations[0] ?? 'India' }}</div>
+
+                            @if($paid)
+                                <div class="da-actions">
+                                    <a href="tel:{{ $item->phone_number }}" class="da-call trackClick" data-id="{{ $item->id }}" data-type="call" aria-label="Call">
+                                        <i class="fa-solid fa-phone"></i> <span>Call</span>
+                                    </a>
+                                    @if($rich && $wa)
+                                        <a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener nofollow" class="da-wa trackClick" data-id="{{ $item->id }}" data-type="whatsapp" aria-label="WhatsApp">
+                                            <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endforeach
+
+    {{-- LIVE CHAT: LAUNCHING SOON --}}
+    <section class="da-sec" id="live-chat">
+        <div class="da-chat">
+            <div>
+                <span class="da-soon"><b></b> LAUNCHING SOON &middot; 18+</span>
+                <h2>Dalal Adda Live Chat</h2>
+                <p>Meet new people and chat only when you both agree.</p>
+                <ul class="da-points">
+                    <li><i class="fa-solid fa-handshake"></i> A chat starts only after the request is accepted</li>
+                    <li><i class="fa-solid fa-user-shield"></i> Verified members, 18+ only</li>
+                    <li><i class="fa-solid fa-eye-slash"></i> Your phone number stays private</li>
+                    <li><i class="fa-solid fa-ban"></i> Block and report in one tap</li>
+                </ul>
+
+                @if(session('waitlist'))
+                    <p class="fw-bold" role="status">{{ session('waitlist') }}</p>
+                @elseif(Route::has('chat.waitlist'))
+                    <form method="POST" action="{{ route('chat.waitlist') }}">
+                        @csrf
+                        <div class="da-wait">
+                            <input type="email" name="email" value="{{ old('email') }}" placeholder="Your email" aria-label="Email" required>
+                            <button type="submit" class="da-btn">Notify me</button>
+                        </div>
+                        <label class="small mt-2 d-block">
+                            <input type="checkbox" name="adult" value="1" required> I am 18 years old or above
+                        </label>
+                        @if($errors->has('email') || $errors->has('adult'))
+                            <div class="text-danger small mt-1">{{ $errors->first('email') ?: $errors->first('adult') }}</div>
+                        @endif
+                    </form>
+                @else
+                    <span class="da-btn">Coming Soon</span>
+                @endif
+            </div>
+
+            <div class="da-phone" aria-hidden="true">
+                <div class="fw-bold small"><i class="fa-solid fa-circle" style="color:#22c55e;font-size:8px"></i> Live Chat preview</div>
+                <div class="da-bubble">Hi! Are you from Mumbai too?</div>
+                <div class="da-bubble me">Yes, from Thane. You?</div>
+                <div class="da-bubble">I'm from Panvel 🙂</div>
+                <div class="da-type da-skel"></div>
+            </div>
         </div>
-    @endif
+    </section>
 
-</section>
-<!-- IMPORTANT NOTICE MODAL -->
-<div class="modal fade" id="importantNoticeModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content notice-modal-content">
-      <div class="modal-body text-center p-4">
+    {{-- CITIES --}}
+    <section class="da-sec" id="cities">
+        <div class="da-head">
+            <h2>Browse by city</h2>
+            <input type="search" id="citySearch" class="form-control da-city-input" placeholder="Search city..." aria-label="Search city">
+        </div>
+        <div class="da-cities">
+            @foreach($cities as $city)
+                <a class="da-city city-item" href="{{ url('locations/'.$city['slug']) }}" data-name="{{ Str::lower($city['name']) }}">
+                    <span>{{ $city['name'] }}</span>
+                    <small>{{ $city['count'] }}</small>
+                </a>
+            @endforeach
+        </div>
+        <p id="cityNone" class="da-empty mt-3" hidden>No city found with that name.</p>
+        <div class="text-center mt-4"><a class="da-btn" href="{{ url('locations') }}">View all cities</a></div>
+    </section>
 
-        <div class="notice-icon">
-            <i class="fa-solid fa-triangle-exclamation"></i>
+    {{-- BLOG --}}
+    <section class="da-sec">
+        <div class="da-head">
+            <div>
+                <h2>From the Blog</h2>
+                <p>Guides, tips and updates</p>
+            </div>
+            <a class="da-more" href="{{ url('blog') }}">View all &rarr;</a>
         </div>
 
-        <!-- ENGLISH -->
-        <div id="noticeEnglish">
-            <h4 class="notice-title">Important Notice</h4>
-            <p class="notice-text">
-                As per <strong>dalaladda.com's</strong> policy, please do not make any <strong>advance payment</strong> to anyone while viewing or contacting any Ad.
-            </p>
-            <p class="notice-text">
-                If you make a payment against this policy, you will be solely responsible for it.
-            </p>
+        @if($blogPosts->count())
+            <div class="da-grid">
+                @foreach($blogPosts as $post)
+                    <article class="da-card da-blog">
+                        <div class="da-media da-skel">
+                            @if($post->featured_image)
+                                <img src="{{ $post->featured_image }}" alt="{{ $post->featured_image_alt ?: $post->title }}" loading="lazy"
+                                     width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}">
+                            @endif
+                        </div>
+                        <div class="da-body">
+                            @if($post->category)
+                                <span class="small fw-bold text-uppercase" style="color:var(--da)">{{ $post->category->name }}</span>
+                            @endif
+                            <h3 class="da-title"><a class="stretched-link" href="{{ url('blog/'.$post->slug) }}">{{ Str::limit($post->title, 70) }}</a></h3>
+                            <p class="da-desc">{{ Str::limit($post->excerpt ?: strip_tags($post->content), 120) }}</p>
+                            <div class="da-loc">{{ optional($post->published_at)->format('d M Y') }} &middot; {{ $post->reading_time_minutes }} min read</div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <div class="da-empty">No blog posts published yet.</div>
+        @endif
+    </section>
+
+    <a href="#live-chat" class="da-float"><i class="fa-solid fa-comments"></i> Live Chat <em>SOON</em></a>
+</div>
+
+{{-- IMPORTANT NOTICE MODAL --}}
+<div class="modal fade" id="importantNoticeModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-label="Important notice">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-body text-center p-4">
+                <div style="font-size:42px;color:var(--maincolor,#ff2e88)"><i class="fa-solid fa-triangle-exclamation"></i></div>
+
+                <div id="noticeEnglish">
+                    <p class="h4 fw-bold">Important Notice</p>
+                    <p class="small text-start">As per <strong>dalaladda.com's</strong> policy, please do not make any <strong>advance payment</strong> to anyone while viewing or contacting any Ad.</p>
+                    <p class="small text-start">If you make a payment against this policy, you will be solely responsible for it.</p>
+                </div>
+
+                <div id="noticeHindi" lang="hi" hidden>
+                    <p class="h4 fw-bold">महत्वपूर्ण सूचना</p>
+                    <p class="small text-start"><strong>dalaladda.com</strong> की नीति के अनुसार, किसी भी विज्ञापन (Ads) को देखने या संपर्क करने पर किसी को भी <strong>अग्रिम भुगतान (Advance Payment)</strong> न करें।</p>
+                    <p class="small text-start">यदि आप नीति के खिलाफ जाकर कोई भुगतान करते हैं, तो इसके लिए आप स्वयं जिम्मेदार होंगे।</p>
+                </div>
+
+                <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm mb-3" id="noticeLangToggle">हिंदी में पढ़ें</button>
+                <button type="button" class="btn w-100 rounded-pill fw-bold text-white" id="noticeOkBtn"
+                        style="background:var(--pink-gradient,#ff2e88)">I Agree</button>
+            </div>
         </div>
-
-        <!-- HINDI -->
-        <div id="noticeHindi" style="display:none;">
-            <h4 class="notice-title">महत्वपूर्ण सूचना</h4>
-            <p class="notice-text">
-                <strong>dalaladda.com</strong> की नीति के अनुसार, किसी भी विज्ञापन (Ads) को देखने या संपर्क करने पर किसी को भी <strong>अग्रिम भुगतान (Advance Payment)</strong> न करें।
-            </p>
-            <p class="notice-text">
-                यदि आप नीति के खिलाफ जाकर कोई भुगतान करते हैं, तो इसके लिए आप स्वयं जिम्मेदार होंगे।
-            </p>
-        </div>
-
-        <button type="button" class="btn notice-lang-btn mb-3" id="noticeLangToggle">
-            <i class="fa-solid fa-language"></i> हिंदी में पढ़ें
-        </button>
-
-        <button type="button" class="btn notice-ok-btn w-100" id="noticeOkBtn">
-            I Agree / समझ गया
-        </button>
-
-      </div>
     </div>
-  </div>
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-    // FIRST VISIT CHECK
-    if (!localStorage.getItem('dalaladda_notice_seen')) {
+    // Stop the skeleton once the image loads or fails
+    document.querySelectorAll('.da-media img').forEach(function (img) {
+        function done() { img.closest('.da-media').classList.add('is-loaded'); }
+        if (img.complete) return done();
+        img.addEventListener('load', done);
+        img.addEventListener('error', done);
+    });
+    document.querySelectorAll('.da-media').forEach(function (box) {
+        if (!box.querySelector('img')) box.classList.add('is-loaded');
+    });
 
-        var noticeModal = new bootstrap.Modal(
-            document.getElementById('importantNoticeModal')
-        );
-        noticeModal.show();
-    }
+    // City search
+    document.getElementById('citySearch').addEventListener('input', function () {
+        var value = this.value.trim().toLowerCase(), found = 0;
+        document.querySelectorAll('.city-item').forEach(function (item) {
+            var match = item.dataset.name.indexOf(value) !== -1;
+            item.style.display = match ? '' : 'none';
+            if (match) found++;
+        });
+        document.getElementById('cityNone').hidden = found > 0;
+    });
 
-    // LANGUAGE TOGGLE
+    // Notice modal (first visit)
+    var modalEl = document.getElementById('importantNoticeModal');
+    var seen = false;
+    try { seen = !!localStorage.getItem('dalaladda_notice_seen'); } catch (e) {}
+    if (!seen) new bootstrap.Modal(modalEl).show();
+
     document.getElementById('noticeLangToggle').addEventListener('click', function () {
-
-        let eng = document.getElementById('noticeEnglish');
-        let hin = document.getElementById('noticeHindi');
-
-        if (eng.style.display === 'none') {
-            eng.style.display = 'block';
-            hin.style.display = 'none';
-            this.innerHTML = '<i class="fa-solid fa-language"></i> हिंदी में पढ़ें';
-        } else {
-            eng.style.display = 'none';
-            hin.style.display = 'block';
-            this.innerHTML = '<i class="fa-solid fa-language"></i> Read in English';
-        }
+        var eng = document.getElementById('noticeEnglish');
+        var hin = document.getElementById('noticeHindi');
+        eng.hidden = !eng.hidden;
+        hin.hidden = !hin.hidden;
+        this.textContent = eng.hidden ? 'Read in English' : 'हिंदी में पढ़ें';
     });
 
-    // OK / AGREE CLICK — save so it never shows again
     document.getElementById('noticeOkBtn').addEventListener('click', function () {
-
-        localStorage.setItem('dalaladda_notice_seen', '1');
-
-        let modalEl = document.getElementById('importantNoticeModal');
-        let modalInstance = bootstrap.Modal.getInstance(modalEl);
-        modalInstance.hide();
+        try { localStorage.setItem('dalaladda_notice_seen', '1'); } catch (e) {}
+        bootstrap.Modal.getInstance(modalEl).hide();
     });
-
-});
-document
-.getElementById('citySearch')
-.addEventListener('keyup', function(){
-
-    let value =
-        this.value.toLowerCase();
-
-    document
-    .querySelectorAll('.city-item')
-    .forEach(function(item){
-
-        let text =
-            item.innerText.toLowerCase();
-
-        item.style.display =
-            text.includes(value)
-            ? ''
-            : 'none';
-    });
-
 });
 </script>
 @endsection

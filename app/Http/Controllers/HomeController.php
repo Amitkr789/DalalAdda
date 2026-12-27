@@ -47,122 +47,83 @@ class HomeController extends Controller
 
     }
     // Home blade
+
 public function home()
 {
-    $mumbai = AdsPost::with('user')
-        ->get()
-        ->filter(function ($item) {
-            if (!is_array($item->locations)) return false;
+    $categories = Category::where('is_featured', 1)
+        ->withCount('ads')
+        ->orderBy('featured_order', 'asc')
+        ->limit(8)
+        ->get();
 
-            foreach ($item->locations as $loc) {
-                if (str_contains($loc, 'Mumbai')) {
-                    return true;
-                }
+    // Premium: featured + approved + jiska slot expire nahi hua
+    $featuredAds = AdsPost::where('is_featured', 1)
+        ->where('status', 'active')
+        ->where('approval_status', 'approved')
+        ->whereExists(function ($query) {
+            $query->select(DB::raw(1))
+                ->from('ad_slots')
+                ->whereColumn('ad_slots.ad_id', 'ads.id')
+                ->where('ad_slots.end_time', '>=', now());
+        })
+        ->latest('id')
+        ->take(8)
+        ->get();
+
+    // Recent = free ads (category page wala hi rule):
+    // jin paid ads ka slot abhi chal raha hai wo bahar, latest pehle, sirf 4
+    $paidIds = AdsPost::query()
+        ->join('keywords', 'ads.subscription_id', '=', 'keywords.id')
+        ->join('ad_slots', 'ads.id', '=', 'ad_slots.ad_id')
+        ->whereIn('keywords.plan_key', ['top', 'combo', 'vvip', 'premium'])
+        ->where('ad_slots.start_time', '<=', now())
+        ->where('ad_slots.end_time', '>=', now())
+        ->pluck('ads.id');
+
+    $recentAds = AdsPost::where('status', 'active')
+        ->where('approval_status', 'approved')
+        ->whereNotIn('id', $paidIds->merge($featuredAds->pluck('id'))->unique())
+        ->latest('id')
+        ->take(4)
+        ->get();
+
+    // City counts (sirf locations column load hota hai)
+    $cityCounts = [];
+
+    AdsPost::where('status', 'active')
+        ->where('approval_status', 'approved')
+        ->get(['id', 'locations'])
+        ->each(function ($ad) use (&$cityCounts) {
+            if (!is_array($ad->locations)) return;
+
+            foreach ($ad->locations as $location) {
+                $name = ucwords(strtolower(trim(explode(',', $location)[0])));
+                if (!$name) continue;
+
+                $cityCounts[$name] = ($cityCounts[$name] ?? 0) + 1;
             }
-            return false;
         });
 
-        $delhi = AdsPost::with('user')
-        ->get()
-        ->filter(function ($item) {
-            if (!is_array($item->locations)) return false;
+    arsort($cityCounts);
 
-            foreach ($item->locations as $loc) {
-                if (str_contains($loc, 'Delhi')) {
-                    return true;
-                }
-            }
-            return false;
-        });
+    $cityModels = City::whereIn('name', array_keys($cityCounts))->get()->keyBy('name');
 
-        $kolkata = AdsPost::with('user')
-        ->get()
-        ->filter(function ($item) {
-            if (!is_array($item->locations)) return false;
-
-            foreach ($item->locations as $loc) {
-                if (str_contains($loc, 'Kolkata')) {
-                    return true;
-                }
-            }
-            return false;
-        });
-       $categories = Category::where(
-                    'is_featured',1
-                )
-                ->withCount('ads')
-                ->orderBy(
-                    'featured_order',
-                    'asc'
-                )
-                ->limit(8)
-                ->get();
-                $featuredAds = AdsPost::where('is_featured', 1)
-    ->where('status', 'active')
-    // ── SIRF WAHI ADS JINKA SLOT ABHI EXPIRE NAHI HUA ──
-    ->whereExists(function ($query) {
-        $query->select(DB::raw(1))
-            ->from('ad_slots')
-            ->whereColumn('ad_slots.ad_id', 'ads.id')
-            ->where('ad_slots.end_time', '>=', now());
-    })
-    // ── LATEST WALA SABSE PEHLE ──
-    ->latest('id')
-    ->take(8)
-    ->get();
-
-             $allAds = AdsPost::where('status', 'active')->get();
-$cityCounts = [];
-
-foreach ($allAds as $ad) {
-    if (!is_array($ad->locations)) continue;
-
-    foreach ($ad->locations as $location) {
-        // "Bharuch, Gujarat, India" → "Bharuch"
-        $cityName = ucwords(strtolower(trim(explode(',', $location)[0])));
-        if (!$cityName) continue;
-
-        $cityCounts[$cityName] = ($cityCounts[$cityName] ?? 0) + 1;
-    }
-}
-
-arsort($cityCounts);
-
-// DB se slugs nikalo
-$cityNames  = array_keys($cityCounts);
-$cityModels = \App\Models\Admin\City::whereIn('name', $cityNames)
-                ->get()
-                ->keyBy('name');
-
-$cities = collect($cityCounts)
-    ->map(function ($count, $name) use ($cityModels) {
-        return [
+    $cities = collect($cityCounts)
+        ->map(fn ($count, $name) => [
             'name'  => $name,
             'count' => $count,
-            'slug'  => $cityModels[$name]->slug ?? \Illuminate\Support\Str::slug($name),
-        ];
-    })
-    ->take(32);
+            'slug'  => $cityModels[$name]->slug ?? Str::slug($name),
+        ])
+        ->take(32);
 
-// Latest published posts for the homepage "From the Blog" strip.
-$blogPosts = \App\Models\BlogPost::published()
-                ->with('category')
-                ->latest('published_at')
-                ->take(4)
-                ->get();
+    $blogPosts = \App\Models\BlogPost::published()
+        ->with('category')
+        ->latest('published_at')
+        ->take(4)
+        ->get();
 
-return view(
-    'home',
-    [
-
-        'featuredAds' => $featuredAds,
-        'categories' => $categories,
-        'cities'  => $cities,
-        'blogPosts' => $blogPosts,
-    ]
-);
+    return view('home', compact('categories', 'featuredAds', 'recentAds', 'cities', 'blogPosts'));
 }
-
 
 public function Profile($slug)
 {
