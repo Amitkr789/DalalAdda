@@ -24,14 +24,26 @@ class SiteSettingController extends Controller
         'secondary_color', 'accent_color', 'heading_font', 'body_font',
     ];
 
-    protected function uploadPath(): string
-    {
-        $path = public_path('uploads/site');
-        if (!File::isDirectory($path)) {
-            File::makeDirectory($path, 0775, true);
+protected function uploadPath(): string
+{
+    $path = base_path('../public_html/uploads/site');
+
+    if (!is_dir($path)) {
+        if (!mkdir($path, 0755, true) && !is_dir($path)) {
+            throw new \RuntimeException(
+                'Unable to create upload directory: ' . $path
+            );
         }
-        return $path;
     }
+
+    if (!is_writable($path)) {
+        throw new \RuntimeException(
+            'Upload directory is not writable: ' . $path
+        );
+    }
+
+    return $path;
+}
 
     /*
     ==================================================
@@ -238,10 +250,36 @@ class SiteSettingController extends Controller
     }
 
     protected function storeUpload($file, string $prefix): string
-    {
-        $name = $prefix . '_' . uniqid('', true) . '.' . $file->getClientOriginalExtension();
-        $file->move($this->uploadPath(), $name);
+{
+    $directory = $this->uploadPath();
 
-        return $name;
+    if (!is_writable($directory)) {
+        throw new \RuntimeException(
+            'Upload directory is not writable: ' . $directory
+        );
     }
+
+    $extension = strtolower(
+        $file->getClientOriginalExtension()
+    );
+
+    if (!in_array($extension, [
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+        'gif',
+        'svg'
+    ], true)) {
+        throw new \RuntimeException(
+            'Invalid image format: ' . $extension
+        );
+    }
+
+    $name = $prefix . '_' . uniqid('', true) . '.' . $extension;
+
+    $file->move($directory, $name);
+
+    return $name;
+}
 }

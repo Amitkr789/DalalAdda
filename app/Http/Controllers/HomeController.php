@@ -47,6 +47,9 @@ class HomeController extends Controller
 
     }
     // Home blade
+<?php
+// HomeController.php mein purane home() method ko isse replace karein.
+// Upar ke `use` statements pehle se aapki file mein maujood hain.
 
 public function home()
 {
@@ -3138,7 +3141,7 @@ public function PromoteAds($pck)
     $ad = AdsPost::where('pck', $pck)
         ->where('user_id', Auth::id())
         ->firstOrFail();
-    $baseSub = \App\Models\subscription::where('status', 1)
+    $baseSub = \App\Models\Subscription::where('status', 1)
         ->orderBy('amount', 'asc')
         ->first();
 
