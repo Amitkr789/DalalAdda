@@ -174,7 +174,7 @@
     {{-- HERO --}}
     <header class="da-hero">
         <div class="da-hero-text">
-            <span class="da-pill">India's local classifieds</span>
+            <span class="da-pill">India's largest classifieds</span>
             <h1>Your city's ads, <em>all in one adda</em></h1>
             <p>Jobs, property, vehicles and local services. Find them and talk directly to the advertiser.</p>
             <div class="da-cta">
@@ -304,51 +304,7 @@
         </section>
     @endforeach
 
-    {{-- LIVE CHAT: LAUNCHING SOON --}}
-    <section class="da-sec" id="live-chat">
-        <div class="da-chat">
-            <div>
-                <span class="da-soon"><b></b> LAUNCHING SOON &middot; 18+</span>
-                <h2>Dalal Adda Live Chat</h2>
-                <p>Meet new people and chat only when you both agree.</p>
-                <ul class="da-points">
-                    <li><i class="fa-solid fa-handshake"></i> A chat starts only after the request is accepted</li>
-                    <li><i class="fa-solid fa-user-shield"></i> Verified members, 18+ only</li>
-                    <li><i class="fa-solid fa-eye-slash"></i> Your phone number stays private</li>
-                    <li><i class="fa-solid fa-ban"></i> Block and report in one tap</li>
-                </ul>
-
-                @if(session('waitlist'))
-                    <p class="fw-bold" role="status">{{ session('waitlist') }}</p>
-                @elseif(Route::has('chat.waitlist'))
-                    <form method="POST" action="{{ route('chat.waitlist') }}">
-                        @csrf
-                        <div class="da-wait">
-                            <input type="email" name="email" value="{{ old('email') }}" placeholder="Your email" aria-label="Email" required>
-                            <button type="submit" class="da-btn">Notify me</button>
-                        </div>
-                        <label class="small mt-2 d-block">
-                            <input type="checkbox" name="adult" value="1" required> I am 18 years old or above
-                        </label>
-                        @if($errors->has('email') || $errors->has('adult'))
-                            <div class="text-danger small mt-1">{{ $errors->first('email') ?: $errors->first('adult') }}</div>
-                        @endif
-                    </form>
-                @else
-                    <span class="da-btn">Coming Soon</span>
-                @endif
-            </div>
-
-            <div class="da-phone" aria-hidden="true">
-                <div class="fw-bold small"><i class="fa-solid fa-circle" style="color:#22c55e;font-size:8px"></i> Live Chat preview</div>
-                <div class="da-bubble">Hi! Are you from Mumbai too?</div>
-                <div class="da-bubble me">Yes, from Thane. You?</div>
-                <div class="da-bubble">I'm from Panvel 🙂</div>
-                <div class="da-type da-skel"></div>
-            </div>
-        </div>
-    </section>
-
+        @include('partials.home-massage-spa')
     {{-- CITIES --}}
     <section class="da-sec" id="cities">
         <div class="da-head">
@@ -403,6 +359,8 @@
         @endif
     </section>
 
+    {{-- LIVE CHAT: LAUNCHING SOON --}}
+@include('partials.live-chat')
     <a href="#live-chat" class="da-float"><i class="fa-solid fa-comments"></i> Live Chat <em>SOON</em></a>
 </div>
 
