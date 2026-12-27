@@ -47,9 +47,6 @@ class HomeController extends Controller
 
     }
     // Home blade
-<?php
-// HomeController.php mein purane home() method ko isse replace karein.
-// Upar ke `use` statements pehle se aapki file mein maujood hain.
 
 public function home()
 {
